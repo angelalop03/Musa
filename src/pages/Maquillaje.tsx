@@ -4,26 +4,25 @@ import { VALORACION, comprasIniciales, type Producto } from '../data';
 import { useGuardado, id } from '../lib/db';
 import { useProductos } from '../lib/stores';
 import { Cara, DibujoProducto } from '../components/Dibujos';
+import type { Producto as Prod } from '../data';
 import { Cabecera, Hoja, toast } from '../components/comun';
 import { Icono } from '../components/Iconos';
 import type { Capa } from '../three/texturas';
 
 const Avatar3D = lazy(() => import('../components/Avatar3D'));
-type Vista = 'maquillate' | 'tocador' | 'mascara';
+type Vista = 'maquillate' | 'tocador';
 
 export default function Maquillaje() {
-  const [vista, setVista] = useGuardado<Vista>('maq-vista2', 'maquillate');
+  const [vista, setVista] = useGuardado<Vista>('maq-vista3', 'maquillate');
   return (
     <div>
       <Cabecera titulo="Maquillaje" lede="Tu cara en 3D se maquilla contigo, paso a paso. En el tocador te pruebas tus productos." />
       <div className="seg full" style={{ marginTop: 14 }}>
         <button aria-pressed={vista === 'maquillate'} onClick={() => setVista('maquillate')}>Maquíllate</button>
         <button aria-pressed={vista === 'tocador'} onClick={() => setVista('tocador')}>Tocador</button>
-        <button aria-pressed={vista === 'mascara'} onClick={() => setVista('mascara')}>Máscara</button>
       </div>
       {vista === 'maquillate' && <Maquillate />}
       {vista === 'tocador' && <Tocador />}
-      {vista === 'mascara' && <Mascara />}
     </div>
   );
 }
@@ -79,11 +78,62 @@ function Maquillate() {
     if (i < r.pasos.length - 1) ir(i + 1); else toast('¡Lista! Estás espectacular');
   };
   const prod = (pid: string) => productos.find((x) => x.id === pid);
+  const [modo, setModo] = useState<'global' | 'paso'>('global');
+  const lookCompleto = useMemo<Capa[]>(() => r.pasos.flatMap((s) => s.z.filter(visible)), [r]);
+  const necesitas = useMemo(() => [...new Set(r.pasos.flatMap((s) => s.p))].map((pid) => (pid.startsWith('~') ? null : prod(pid))).filter(Boolean) as Prod[], [r, productos]); // eslint-disable-line react-hooks/exhaustive-deps
+  const empezar = (k: number) => { setModo('paso'); ir(k); scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  const pestañas = (
+    <div className="rutinas" role="tablist">
+      {RUTINAS.map((x) => <button key={x.id} role="tab" aria-selected={x.id === r.id} onClick={() => { setRid(x.id); setModo('global'); }}><b>{x.corto}</b><span>{x.pasos.reduce((s, y) => s + y.min, 0)} min</span></button>)}
+    </div>
+  );
+
+  if (modo === 'global') return (
+    <>
+      {pestañas}
+      <Escenario3D capas={lookCompleto}>
+        <div className="escenario-top">
+          <span className="chip vidrio" style={{ cursor: 'default' }}>El look completo</span>
+          <span className="sp" />
+          <span className="chip vidrio" style={{ cursor: 'default' }}>{r.pasos.length} pasos · {total}′</span>
+        </div>
+        <div className="escenario-pie">
+          <span className="paso-num">{r.momento}</span>
+          <span className="nombre-color" style={{ fontSize: 'clamp(26px, 8vw, 38px)' }}>{r.nombre}</span>
+        </div>
+      </Escenario3D>
+      <p className="lede" style={{ marginTop: 14 }}>{r.descripcion}</p>
+      <button className="btn wine hecho-btn" style={{ width: '100%', marginTop: 14 }} onClick={() => empezar(hechos.length < r.pasos.length ? hechos.length : 0)}>
+        {hechos.length && hechos.length < r.pasos.length ? `Seguir por el paso ${hechos.length + 1}` : 'Empezar paso a paso'} <Icono n="flecha" size={18} />
+      </button>
+
+      <div className="sec"><div><span className="kicker">Antes de empezar</span><h2>Lo que vas a usar</h2></div><span className="small">{necesitas.length}</span></div>
+      <div className="balda">
+        {necesitas.map((x) => <figure key={x.id} className={'frasco' + (x.agotado ? ' agotado' : '')}><DibujoProducto p={x} /><figcaption><b>{x.marca !== '—' && x.marca !== '?' ? x.marca : ''}</b>{x.nombre}</figcaption></figure>)}
+      </div>
+
+      <div className="sec"><div><span className="kicker">Vista global</span><h2>Todos los pasos</h2></div></div>
+      <ol className="linea-pasos">
+        {r.pasos.map((s, k) => (
+          <li key={k} className={hechos.includes(k) ? 'hecho' : ''}>
+            <button onClick={() => empezar(k)}>
+              <Cara zonas={s.z} className="mini-cara" />
+              <span className="lp-txt"><span className="kicker">{String(k + 1).padStart(2, '0')} · {s.min}′</span><b>{s.t}</b><span className="small">{s.p.map((pid) => (pid.startsWith('~') ? pid.slice(1) : prod(pid)?.nombre)).filter(Boolean).join(' · ')}</span></span>
+              <Icono n="flecha" size={16} />
+            </button>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
 
   return (
     <>
-      <div className="rutinas" role="tablist">
-        {RUTINAS.map((x) => <button key={x.id} role="tab" aria-selected={x.id === r.id} onClick={() => setRid(x.id)}><b>{x.corto}</b><span>{x.pasos.reduce((s, y) => s + y.min, 0)} min</span></button>)}
+      {pestañas}
+      <div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}>
+        <button className="btn ghost sm" onClick={() => setModo('global')}><Icono n="atras" size={16} /> Vista global</button>
+        <span className="small">Paso {i + 1} de {r.pasos.length}</span>
       </div>
 
       <Escenario3D capas={capas} resalte={antes ? [] : p.z.map((z) => z[0]).filter((z) => z !== 'spray' && z !== 'face')}>
@@ -275,46 +325,5 @@ function FormProducto({ p, onGuardar, onBorrar }: { p: Producto | null; onGuarda
         {onBorrar && <button className="btn ghost" onClick={onBorrar}><Icono n="basura" size={18} /> Eliminar</button>}
       </div>
     </div>
-  );
-}
-
-function Mascara() {
-  const [r, setR] = useGuardado<Record<string, string>>('mascara-quiz', {});
-  const P: [string, string, [string, string][]][] = [
-    ['q1', '¿Cuándo te pasa?', [['pronto', 'A las 2–3 horas'], ['tarde', 'Al final del día']]],
-    ['q2', '¿Te pones máscara abajo?', [['si', 'Sí'], ['no', 'No']]],
-    ['q3', '¿Tu párpado o tu ojera brillan?', [['si', 'Sí, brillan'], ['no', 'No']]],
-  ];
-  const listo = P.every(([k]) => r[k]);
-  const diag: string[] = [];
-  if (listo) {
-    if (r.q2 === 'si') diag.push('Deja la máscara en las pestañas inferiores durante una semana. Rozan la ojera y es lo que más mancha. El kohl burdeos ya define esa zona.');
-    if (r.q3 === 'si') diag.push('Tu zona es grasa: prebase también bajo las pestañas inferiores, Easy Bake presionado y retoques con papel matificante, no con más polvo. Para ti, una máscara tubing es la solución definitiva.');
-    if (r.q1 === 'pronto') diag.push('Si se corre tan pronto, casi seguro es el corrector sin sellar o demasiado contorno de ojos. Sella justo después del corrector y pon muy poca crema en la ojera.');
-    else diag.push('Si se corre al final del día, es la grasa natural acumulada. Sellar con polvo y All Nighter debería bastar; si no, pon una capa waterproof solo en las puntas.');
-    diag.push(r.q3 === 'si' || r.q1 === 'pronto' ? '¿Comprar otra máscara? Sí: una tubing o una waterproof te ahorrarán el problema.' : '¿Comprar otra máscara? Todavía no. Prueba primero los trucos durante una semana.');
-  }
-  return (
-    <>
-      <section className="mascara-hero">
-        <Cara zonas={[['lashes', C.brow, 0.95], ['under', '#ffffff', 0.8]]} className="fc" />
-        <div><span className="kicker">Diagnóstico</span><h2 className="it" style={{ fontSize: 30, margin: '4px 0 0' }}>¿Por qué se te corre a la ojera?</h2></div>
-      </section>
-      <div className="stack" style={{ marginTop: 18 }}>
-        {P.map(([k, t, ops], n) => (
-          <div key={k} className="pregunta"><span className="paso-num pequeno">{n + 1}</span><div><b>{t}</b><div className="row" style={{ marginTop: 8 }}>{ops.map(([v, l]) => <button key={v} className="chip" aria-pressed={r[k] === v} onClick={() => setR((x) => ({ ...x, [k]: v }))}>{l}</button>)}</div></div></div>
-        ))}
-      </div>
-      <section className={'diagnostico' + (listo ? ' listo' : '')}>
-        <span className="kicker">Tu diagnóstico</span>
-        {listo ? diag.map((d) => <p key={d}>{d}</p>) : <p className="small">Responde a las tres preguntas.</p>}
-      </section>
-      <div className="sec"><div><span className="kicker">Si al final compras otra</span><h2>Las que no se corren</h2></div></div>
-      <ol className="indice">
-        <li><b>Máscara tubing</b><span className="small">Forma tubitos alrededor de cada pestaña: no se emborrona con grasa ni lágrimas. Ejemplo: Clinique Lash Power.</span></li>
-        <li><b>Máscara waterproof</b><span className="small">Aguanta mucho más que una normal. Necesitarás desmaquillante bifásico.</span></li>
-        <li><b>Truco con tu Bad Gal Bounce</b><span className="small">Úsala de base y pon la waterproof o tubing solo en las puntas.</span></li>
-      </ol>
-    </>
   );
 }

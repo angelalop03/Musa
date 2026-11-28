@@ -19,6 +19,7 @@ function buildSystem(armarioCliente, modo, buscar = BUSQUEDA()) {
     paleta: JSON.parse(read('data/paleta.json')),
     maquillaje: JSON.parse(read('data/maquillaje.json')).productos.map(({ marca, nombre, tipo, hex, valoracion }) => ({ marca, nombre, tipo, hex, valoracion })),
     armario: armarioCliente ?? JSON.parse(read('data/armario.json')),
+    cuidado: JSON.parse(read('data/cuidado.json')),
   };
   let extra = '';
   if (modo === 'referencia' && buscar) {
@@ -32,7 +33,7 @@ function buildSystem(armarioCliente, modo, buscar = BUSQUEDA()) {
 }
 
 // Filtro rápido (barato) antes de llamar a la IA. El prompt de sistema es la segunda barrera.
-const TEMAS = /(ropa|prenda|vestid|vestir|camis|body|top|jersey|abrigo|chaqueta|blazer|falda|pantal|vaquer|zapat|bota|sandalia|bolso|joya|pendient|collar|anillo|pulsera|metal|oro|plata|color|paleta|estaci[oó]n|invierno|oto[ñn]o|maquill|base|corrector|colorete|labial|labio|pintalabios|gloss|sombra|m[aá]scara|r[ií]mel|delineador|eyeliner|kohl|ceja|pesta[ñn]|iluminador|bronce|polvo|pelo|cabello|tinte|mechas|peinado|corte|flequillo|look|outfit|estilo|combina|sienta|favorece|queda|pongo|poner|llevar|comprar|compra|tienda|talla|escote|cuello|tejido|boda|cena|fiesta|evento|armario|referencia|ref\.|zara|stradivarius|mango|bershka|massimo|pull|h&m|uniqlo|cos\b|primark|sephora|druni|kiko|https?:)/i;
+const TEMAS = /(ropa|prenda|vestid|vestir|camis|body|top|jersey|abrigo|chaqueta|blazer|falda|pantal|vaquer|zapat|bota|sandalia|bolso|joya|pendient|collar|anillo|pulsera|metal|oro|plata|color|paleta|estaci[oó]n|invierno|oto[ñn]o|maquill|base|corrector|colorete|labial|labio|pintalabios|gloss|sombra|m[aá]scara|r[ií]mel|delineador|eyeliner|kohl|ceja|pesta[ñn]|iluminador|bronce|polvo|pelo|cabello|tinte|mechas|peinado|onda|rizo|blowout|champ|mascarilla|olor|huel|perfume|colonia|fragancia|crema|corte|flequillo|look|outfit|estilo|combina|sienta|favorece|queda|pongo|poner|llevar|comprar|compra|tienda|talla|escote|cuello|tejido|boda|cena|fiesta|evento|armario|referencia|ref\.|zara|stradivarius|mango|bershka|massimo|pull|h&m|uniqlo|cos\b|primark|sephora|druni|kiko|https?:)/i;
 
 // GEMINI_MODEL admite varios IDs separados por comas: si uno está saturado (503) o sin cuota (429), prueba el siguiente.
 // En modo referencia, si la búsqueda de Google no está disponible, responde sin ella.

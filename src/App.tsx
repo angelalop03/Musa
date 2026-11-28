@@ -12,20 +12,21 @@ import Perfil from './pages/Perfil';
 import Diario from './pages/Diario';
 import Deseos from './pages/Deseos';
 import Pelo from './pages/Pelo';
+import Olor from './pages/Olor';
 
 const TABS: { id: string; txt: string; ic: NombreIcono }[] = [
-  { id: 'hoy', txt: 'Hoy', ic: 'hoy' },
+  { id: 'inicio', txt: 'Inicio', ic: 'casa' },
   { id: 'armario', txt: 'Armario', ic: 'armario' },
   { id: 'probador', txt: 'Probador', ic: 'probador' },
   { id: 'maquillaje', txt: 'Maquillaje', ic: 'maquillaje' },
   { id: 'asesora', txt: 'Asesora', ic: 'asesora' },
 ];
 const PAGINAS: Record<string, () => JSX.Element> = {
-  hoy: Hoy, armario: Armario, probador: Probador, maquillaje: Maquillaje, asesora: Asesora,
-  compras: DeCompras, paleta: Paleta, perfil: Perfil, diario: Diario, deseos: Deseos, pelo: Pelo,
+  inicio: Hoy, armario: Armario, probador: Probador, maquillaje: Maquillaje, asesora: Asesora,
+  compras: DeCompras, paleta: Paleta, perfil: Perfil, diario: Diario, deseos: Deseos, pelo: Pelo, olor: Olor,
 };
 
-const ruta = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || 'hoy');
+const ruta = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || 'inicio').replace(/^hoy$/, 'inicio');
 
 function useTema() {
   const [tema, setTema] = useState<string | null>(() => { try { return localStorage.getItem('musa-tema'); } catch { return null; } });
@@ -70,13 +71,13 @@ export default function App() {
     return () => removeEventListener('hashchange', f);
   }, []);
   const Pagina = PAGINAS[r] ?? Hoy;
-  const activa = TABS.some((t) => t.id === r) ? r : 'hoy';
+  const activa = TABS.some((t) => t.id === r) ? r : 'inicio';
 
   return (
     <>
       <div className="app">
         <header className={'top' + (bajado ? ' scrolled' : '')}>
-          <a className="marca" href="#/hoy" aria-label="Musa, ir a Hoy" style={r === 'hoy' && !bajado ? { visibility: 'hidden' } : undefined}>Musa</a>
+          <a className="marca" href="#/inicio" aria-label="Musa, ir a Inicio" style={r === 'inicio' && !bajado ? { visibility: 'hidden' } : undefined}>Musa</a>
           <span className="titulo" aria-hidden="true">{titulo}</span>
           <span className="sp" />
           {r !== 'compras' && <a className="iconbtn" href="#/compras" aria-label="De compras: analizar una prenda"><Icono n="camara" /></a>}

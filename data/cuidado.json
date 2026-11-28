@@ -1,0 +1,31 @@
+{
+  "pelo": {
+    "objetivo": "Ondas tipo blowout (volumen en la raíz, ondas grandes y puntas curvadas) que duren todo el día",
+    "productos": [
+      { "id": "ogx-champu", "marca": "OGX", "nombre": "Champú Coconut Miracle Oil", "tipo": "champu", "hex": "#e9dcc6", "uso": "Solo en el cuero cabelludo; la espuma limpia los largos al aclarar", "valoracion": "si" },
+      { "id": "ogx-mascarilla", "marca": "OGX", "nombre": "Mascarilla Coconut Miracle Oil", "tipo": "mascarilla", "hex": "#efe3cf", "uso": "De medios a puntas, 3–5 minutos. Nunca en la raíz: quita volumen", "valoracion": "si" },
+      { "id": "ogx-aceite", "marca": "OGX", "nombre": "Aceite Coconut Miracle Oil", "tipo": "aceite-pelo", "hex": "#d9a85b", "uso": "1–2 gotas en las puntas, en seco y al final. En húmedo y en la raíz apelmaza las ondas", "valoracion": "si" },
+      { "id": "pantene-espuma", "marca": "Pantene", "nombre": "Espuma fijadora Coconut Oil", "tipo": "espuma", "hex": "#f3efe9", "uso": "Una nuez en el pelo húmedo, de raíz a puntas, antes de secar. Es lo que da memoria a la onda", "valoracion": "si" },
+      { "id": "cecotec-14", "marca": "Cecotec", "nombre": "Moldeador con 14 cabezales", "tipo": "moldeador", "hex": "#2b2b30", "uso": "Secado con volumen en la raíz y cepillo redondo por secciones; siempre terminar con aire frío", "valoracion": "si" },
+      { "id": "churritos", "marca": "—", "nombre": "Churritos para dormir", "tipo": "rulos", "hex": "#e7b8c4", "uso": "En el pelo seco por la noche, enrollando hacia fuera de la cara: mantienen el blowout sin calor", "valoracion": "si" }
+    ],
+    "te_falta": [
+      "Protector térmico en spray (antes del moldeador: el calor sin protector reseca y las ondas duran menos)",
+      "Champú en seco (día 2: devuelve el volumen a la raíz sin lavar)",
+      "Funda de almohada o gorro de satén (menos frizz y las ondas no se aplastan al dormir)"
+    ]
+  },
+  "olor": {
+    "firma": "Coco y cacao: una familia gourmand que se refuerza si todas las capas huelen parecido",
+    "productos": [
+      { "id": "ogx-champu", "marca": "OGX", "nombre": "Champú Coconut Miracle Oil", "tipo": "champu", "hex": "#e9dcc6", "uso": "El pelo guarda el olor a coco todo el día", "capa": "pelo" },
+      { "id": "ogx-mascarilla", "marca": "OGX", "nombre": "Mascarilla Coconut Miracle Oil", "tipo": "mascarilla", "hex": "#efe3cf", "uso": "Refuerza el olor a coco en los largos", "capa": "pelo" },
+      { "id": "ogx-aceite", "marca": "OGX", "nombre": "Aceite Coconut Miracle Oil", "tipo": "aceite-pelo", "hex": "#d9a85b", "uso": "Una gota en las puntas: cada vez que te mueves, huele a coco", "capa": "pelo" },
+      { "id": "dove-coco", "marca": "Dove", "nombre": "Crema hidratante de coco", "tipo": "crema-corporal", "hex": "#f4efe6", "uso": "Sobre la piel aún húmeda al salir de la ducha: la piel hidratada retiene el perfume mucho más", "capa": "piel" },
+      { "id": "zara-cocoa", "marca": "Zara", "nombre": "Cocoa Sunset", "tipo": "perfume", "hex": "#b5774a", "uso": "En puntos de pulso sin frotar, y en la ropa. Las fragancias de este tipo duran menos: lleva un atomizador para reaplicar", "capa": "perfume" }
+    ],
+    "te_falta": [
+      "Atomizador de viaje (decant) para reaplicar la colonia a media tarde"
+    ]
+  }
+}

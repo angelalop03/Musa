@@ -13,7 +13,8 @@ const INDICE: [string, string, string][] = [
   ['#/deseos', 'Deseos', 'Lo que te estás pensando'],
   ['#/perfil', 'Perfil', 'Invierno Profundo, lado neutro'],
   ['#/diario', 'Diario', 'Qué te pusiste y cómo te sentiste'],
-  ['#/pelo', 'Pelo', 'Tonos y peinados'],
+  ['#/pelo', 'Pelo', 'Ondas tipo blowout que duran todo el día'],
+  ['#/olor', 'Olor', 'Tu coco y cacao, de la mañana a la noche'],
   ['#/asesora', 'Asesora', 'Pregúntale lo que quieras'],
 ];
 
@@ -29,7 +30,7 @@ export default function Hoy() {
     <div>
       <section className="portada">
         <div className="portada-cab"><span>Nº {dia}</span><span>{fecha}</span></div>
-        <h1 className="masthead" data-corto="Hoy">MUSA</h1>
+        <h1 className="masthead" data-corto="Inicio">MUSA</h1>
         <p className="portada-sub"><span className="it">{saludo()}, {perfil.nombre}.</span> Edición de invierno profundo.</p>
         <div className="telas-portada" aria-hidden="true">
           {telas.map((c, i) => <i key={c} style={{ ['--c' as string]: c, ['--c2' as string]: sombrear(c, 0.65), animationDelay: `${i * 70}ms` }} />)}
@@ -37,6 +38,8 @@ export default function Hoy() {
         <nav className="titulares" aria-label="Lo principal">
           <a href="#/compras"><span className="kicker">De compras</span><b>¿Me lo compro?</b><span>Foto o captura de una prenda y te digo si te favorece</span><Icono n="flecha" /></a>
           <a href="#/maquillaje"><span className="kicker">Belleza</span><b>Maquíllate conmigo</b><span>Tu cara en 3D, paso a paso</span><Icono n="flecha" /></a>
+          <a href="#/pelo"><span className="kicker">Pelo</span><b>Blowout que dura</b><span>Tu rutina para que las ondas aguanten todo el día</span><Icono n="flecha" /></a>
+          <a href="#/olor"><span className="kicker">Olor</span><b>Huele a coco todo el día</b><span>Tu ritual en capas con Dove, OGX y Cocoa Sunset</span><Icono n="flecha" /></a>
           <a href={`#/probador?c=${color.hex.slice(1)}`}><span className="kicker">Color</span><b>Pruébate el {color.nombre.toLowerCase()}</b><span>En tu figura 3D o en tu foto</span><Icono n="flecha" /></a>
         </nav>
       </section>

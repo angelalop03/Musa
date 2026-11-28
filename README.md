@@ -20,6 +20,7 @@ Todo lo que se ha hablado en la conversación de análisis (diagnóstico de colo
 | `docs/03-armario.md` | Prendas y joyas mencionadas, con su valoración |
 | `docs/04-especificacion-app.md` | Funciones, pantallas, modelo de datos y fases |
 | `docs/05-ia-gratis.md` | Qué IA usar gratis, límites, privacidad y alternativa de pago |
+| `docs/06-pelo-y-olor.md` | Rutina de ondas que duran y ritual de olor en capas |
 | `prompts/asesora-system-prompt.md` | Prompt de sistema de la asesora (restringida a estilo) |
 | `data/*.json` | Perfil, paleta, maquillaje y armario en formato listo para la app |
 | `starter/` | Código base: función serverless de IA y utilidades de color |
@@ -35,13 +36,15 @@ PWA hecha con React + Vite + TypeScript. Todo se guarda en el móvil (IndexedDB)
 
 | Sección | Qué hace |
 |---|---|
-| **Hoy** | Portada de revista: tu color y tu labial del día, reglas de oro e índice |
+| **Inicio** | Portada de revista: titulares, tu color y tu labial del día, reglas de oro e índice |
 | **De compras** (icono de cámara) | Foto de una prenda → semáforo de color al instante, sin IA. Referencia o enlace → la asesora la busca en internet y te da el veredicto |
 | **Armario** | Prendas con semáforo, filtros y detección de color desde la foto |
 | **Probador** | Avatar 3D con tus rasgos (escote, manga, tejido, metal) o tu foto recoloreada, con A/B |
-| **Maquillaje** | «Maquíllate conmigo»: tu cara 3D se maquilla paso a paso (4 rutinas); tocador para probarte tus productos; diagnóstico de la máscara |
+| **Maquillaje** | Vista global del look y paso a paso sobre tu cara 3D (4 rutinas); tocador para probarte tus productos |
+| **Pelo** | Ondas tipo blowout que duran: lavado, noche, mañana y día 2, con tus productos OGX, Pantene, Cecotec y churritos |
+| **Olor** | Ritual en capas (OGX, Dove coco, Zara Cocoa Sunset), mapa de dónde aplicarla y reloj del día |
 | **Asesora** | Chat con IA gratuita (Gemini), limitado a estilo y a 20 consultas al día |
-| Perfil, Paleta, Diario, Deseos, Pelo | Desde la pantalla Hoy |
+| Perfil, Paleta, Diario, Deseos, Pelo, Olor | Desde la pantalla Inicio |
 
 ### En local
 ```powershell

@@ -3,6 +3,12 @@ import perfilJson from '../../data/perfil.json';
 import paletaJson from '../../data/paleta.json';
 import maquillajeJson from '../../data/maquillaje.json';
 import armarioJson from '../../data/armario.json';
+import cuidadoJson from '../../data/cuidado.json';
+
+export const cuidado = cuidadoJson as {
+  pelo: { objetivo: string; productos: { id: string; marca: string; nombre: string; tipo: string; hex: string; uso: string }[]; te_falta: string[] };
+  olor: { firma: string; productos: { id: string; marca: string; nombre: string; tipo: string; hex: string; uso: string; capa: string }[]; te_falta: string[] };
+};
 
 export type Categoria = 'neutro' | 'top' | 'especial' | 'elegante' | 'romantico' | 'sensual' | 'evitar';
 export type ColorPaleta = { nombre: string; hex: string; categoria: Categoria; porque: string; combina: string; cercaCara: boolean };

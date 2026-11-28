@@ -109,7 +109,7 @@ export function Cargando() {
 export function Cabecera({ titulo, lede, volver }: { titulo: string; lede?: ReactNode; volver?: boolean }) {
   return (
     <header style={{ marginTop: 4 }}>
-      {volver && <a href="#/hoy" className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, textDecoration: 'none', marginBottom: 6 }}><Icono n="atras" size={16} /> Hoy</a>}
+      {volver && <a href="#/inicio" className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, textDecoration: 'none', marginBottom: 6 }}><Icono n="atras" size={16} /> Inicio</a>}
       <h1>{titulo}</h1>
       {lede && <p className="lede">{lede}</p>}
     </header>

@@ -24,6 +24,7 @@ const P = {
   libro: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6',
   peine: 'M4 8h16v3H4zM6 11v8M9 11v8M12 11v8M15 11v8M18 11v8',
   flecha: 'M5 12h14M13 6l6 6l-6 6',
+  casa: 'M4 11l8-7l8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5',
 };
 export type NombreIcono = keyof typeof P;
 
