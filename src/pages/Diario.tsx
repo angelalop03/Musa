@@ -47,7 +47,7 @@ export default function Diario() {
       )}
 
       <section className="stack">
-        {diario.length === 0 && <Vacio>Aún no hay entradas. Toca «Me lo pongo» en un look de Hoy o apunta uno aquí.</Vacio>}
+        {diario.length === 0 && <Vacio>Aún no hay entradas. Apunta lo que te pones y cómo te sientes: con el tiempo verás qué te funciona de verdad.</Vacio>}
         {diario.map((e) => (
           <button key={e.id} className="card" style={{ textAlign: 'left', width: '100%', cursor: 'pointer' }} onClick={() => setSel(e)}>
             <div className="row" style={{ justifyContent: 'space-between' }}>

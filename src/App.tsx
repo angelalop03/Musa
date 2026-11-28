@@ -76,7 +76,7 @@ export default function App() {
     <>
       <div className="app">
         <header className={'top' + (bajado ? ' scrolled' : '')}>
-          <a className="marca" href="#/hoy" aria-label="Musa, ir a Hoy">Musa</a>
+          <a className="marca" href="#/hoy" aria-label="Musa, ir a Hoy" style={r === 'hoy' && !bajado ? { visibility: 'hidden' } : undefined}>Musa</a>
           <span className="titulo" aria-hidden="true">{titulo}</span>
           <span className="sp" />
           {r !== 'compras' && <a className="iconbtn" href="#/compras" aria-label="De compras: analizar una prenda"><Icono n="camara" /></a>}

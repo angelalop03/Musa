@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { paleta } from '../data';
-import { veredicto, hexToRgb, hexValido } from '../lib/color';
+import { veredicto, hexToRgb, hexValido, sombrear } from '../lib/color';
 import { cargarImagen, leerArchivo, reducirFoto } from '../lib/img';
 import { useGuardado } from '../lib/db';
-import { Muneca, type Escote, type Metal } from '../components/Muneca';
-import { Cabecera, Hoja, Muestra, SubirFoto, Veredicto, toast } from '../components/comun';
+import { Cabecera, Hoja, SubirFoto, Veredicto, toast } from '../components/comun';
 import { Icono } from '../components/Iconos';
+import type { Escote, Manga, Metal, Tejido } from '../three/avatar';
+
+const Avatar3D = lazy(() => import('../components/Avatar3D'));
 
 type Datos = { foto: string; mascara: string } | null;
-const LABIOS: [string, string][] = [['Natural', '#C27A76'], ['Baya', '#8E2E4A'], ['Rosa malva', '#c07a8a'], ['Vino', '#6A1B2E']];
+const LABIOS: [string, string | null][] = [['Natural', null], ['Baya', '#8E2E4A'], ['Rosa malva', '#c07a8a'], ['Vino', '#6A1B2E']];
 const MAX = 800;
 
 async function aImageData(src: string, w: number, h: number) {
@@ -36,13 +38,25 @@ function pintar(cv: HTMLCanvasElement, P: ImageData, M: ImageData, hex: string) 
   ctx.putImageData(out, 0, 0);
 }
 
+function Opciones<T extends string>({ etiqueta, valor, opciones, onChange }: { etiqueta: string; valor: T; opciones: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div className="opcion">
+      <span>{etiqueta}</span>
+      <div className="seg full">{opciones.map(([k, t]) => <button key={k} aria-pressed={valor === k} onClick={() => onChange(k)}>{t}</button>)}</div>
+    </div>
+  );
+}
+
 export default function Probador() {
   const q = new URLSearchParams(location.hash.split('?')[1]).get('c');
   const [hex, setHex] = useState(q && hexValido('#' + q) ? '#' + q.toUpperCase() : '#6D1A36');
   const [pin, setPin] = useState<string | null>(null);
+  const [vista, setVista] = useGuardado<'3d' | 'foto'>('probador-vista', '3d');
   const [escote, setEscote] = useState<Escote>('V');
+  const [manga, setManga] = useState<Manga>('larga');
+  const [tejido, setTejido] = useState<Tejido>('saten');
   const [metal, setMetal] = useState<Metal>('plata');
-  const [labio, setLabio] = useState('#C27A76');
+  const [labio, setLabio] = useState<string | null>(null);
   const [datos, setDatos, listo] = useGuardado<Datos>('probador', null);
   const [img, setImg] = useState<{ P: ImageData; M: ImageData } | null>(null);
   const [config, setConfig] = useState(false);
@@ -61,66 +75,78 @@ export default function Probador() {
     return () => { vivo = false; };
   }, [datos]);
 
-  useEffect(() => { if (img && cvA.current) pintar(cvA.current, img.P, img.M, hex); }, [img, hex]);
-  useEffect(() => { if (img && pin && cvB.current) pintar(cvB.current, img.P, img.M, pin); }, [img, pin]);
+  useEffect(() => { if (vista === 'foto' && img && cvA.current) pintar(cvA.current, img.P, img.M, hex); }, [img, hex, vista]);
+  useEffect(() => { if (vista === 'foto' && img && pin && cvB.current) pintar(cvB.current, img.P, img.M, pin); }, [img, pin, vista]);
 
   const v = useMemo(() => veredicto(hex, paleta.colores, { cercaCara: true }), [hex]);
-  const nombre = (h: string) => paleta.colores.find((c) => c.hex.toLowerCase() === h.toLowerCase())?.nombre ?? 'Personalizado';
+  const nombre = (h: string) => paleta.colores.find((c) => c.hex.toLowerCase() === h.toLowerCase())?.nombre ?? 'Tu color';
   const buenos = paleta.colores.filter((c) => c.categoria !== 'evitar');
   const malos = paleta.colores.filter((c) => c.categoria === 'evitar');
-  const n = (img ? 1 : 0) + (img && pin ? 1 : 0) + 1;
+  const alternar = () => { if (pin) { const a = hex; setHex(pin); setPin(a); navigator.vibrate?.(8); } };
+  const fondo = `radial-gradient(120% 80% at 50% 30%, color-mix(in srgb, ${hex} 30%, #f6f1ee), color-mix(in srgb, ${hex} 12%, var(--bg)) 70%)`;
 
   return (
     <div>
-      <Cabecera titulo="Probador" lede="Elige un color y míralo en tu muñeca y en tu foto: la camisa se tiñe y conserva sus sombras. Fija uno para compararlo con el siguiente." />
+      <Cabecera titulo="Probador" lede="Pruébate cualquier color sobre ti. Gira la figura con el dedo y fíjate en cómo cambia la luz de tu cara." />
 
-      <section>
-        <div className={'stage' + (n === 3 ? ' tres' : '')} style={{ ['--n' as string]: n }}>
-          {img && (
-            <div className="pane"><div className="vis"><canvas ref={cvA} aria-label="Tu foto con la camisa en el color elegido" /></div>
-              <div className="cap"><i className="dot" style={{ background: hex }} /><b>{nombre(hex)}</b></div></div>
-          )}
-          {img && pin && (
-            <div className="pane"><div className="vis"><canvas ref={cvB} aria-label="Tu foto con el color fijado" /></div>
-              <div className="cap"><i className="dot" style={{ background: pin }} /><b>Fijado:</b> {nombre(pin)}</div></div>
-          )}
-          <div className="pane"><div className="vis"><Muneca color={hex} escote={escote} metal={metal} labio={labio} /></div>
-            <div className="cap"><b>Muñeca</b></div></div>
+      <section className="escenario" style={{ background: fondo }}>
+        <div className="escenario-top">
+          <div className="seg mini" role="group" aria-label="Vista">
+            <button aria-pressed={vista === '3d'} onClick={() => setVista('3d')}>3D</button>
+            <button aria-pressed={vista === 'foto'} onClick={() => setVista('foto')}>Mi foto</button>
+          </div>
+          <span className="sp" />
+          {pin
+            ? <button className="chip vidrio" onClick={alternar} aria-label="Alternar entre los dos colores"><i className="dot" style={{ background: pin }} /> A / B</button>
+            : <button className="chip vidrio" onClick={() => { setPin(hex); toast('Color fijado: elige otro y alterna A / B'); }}>Fijar</button>}
+          {pin && <button className="chip vidrio" onClick={() => setPin(null)} aria-label="Quitar comparación"><Icono n="cerrar" size={16} /></button>}
         </div>
-        {listo && !datos && (
-          <button className="aviso" style={{ width: '100%', textAlign: 'left', border: 0, marginTop: 10, cursor: 'pointer' }} onClick={() => setConfig(true)}>
-            <b>Añade tu foto</b> para ver los colores en ti, no solo en la muñeca. Se guarda solo en este móvil.
-          </button>
+
+        {vista === '3d' && (
+          <Suspense fallback={<div className="avatar-lienzo cargando3d"><span className="cargando"><i /><i /><i /></span></div>}>
+            <Avatar3D className="avatar-lienzo" estado={{ prenda: hex, escote, manga, tejido, metal, labio, encuadre: 'busto', girar: true }} />
+          </Suspense>
         )}
-        <div className="row" style={{ marginTop: 10 }}>
-          {img && !pin && <button className="btn sm" onClick={() => setPin(hex)}>Fijar para comparar</button>}
-          {pin && <button className="btn ghost sm" onClick={() => setPin(null)}>Quitar comparación</button>}
-          {datos && <button className="btn ghost sm" onClick={() => setConfig(true)}>Cambiar foto</button>}
+        {vista === 'foto' && (
+          <div className={'fotos' + (pin && img ? ' dos' : '')}>
+            {img ? <>
+              <canvas ref={cvA} aria-label="Tu foto con la prenda en el color elegido" />
+              {pin && <canvas ref={cvB} aria-label="Tu foto con el color fijado" />}
+            </> : listo && <button className="aviso" style={{ border: 0, margin: 16, cursor: 'pointer', textAlign: 'left' }} onClick={() => setConfig(true)}><b>Añade tu foto</b> para ver los colores en ti. Se guarda solo en este móvil.</button>}
+          </div>
+        )}
+
+        <div className="escenario-pie">
+          <span className="nombre-color">{nombre(hex)}</span>
+          <span className="small" style={{ color: 'inherit', opacity: .7 }}>{hex.toUpperCase()}{pin ? ` · comparando con ${nombre(pin)}` : ''}</span>
         </div>
       </section>
+
+      <div className="carril" role="listbox" aria-label="Colores para probar">
+        {buenos.map((c) => <button key={c.hex} role="option" aria-selected={c.hex === hex} className="tela" style={{ ['--c' as string]: c.hex, ['--c2' as string]: sombrear(c.hex, 0.7) }} onClick={() => setHex(c.hex)} title={c.nombre}><span>{c.nombre}</span></button>)}
+        <span className="carril-sep">Mejor lejos</span>
+        {malos.map((c) => <button key={c.hex} role="option" aria-selected={c.hex === hex} className="tela mal" style={{ ['--c' as string]: c.hex, ['--c2' as string]: sombrear(c.hex, 0.7) }} onClick={() => setHex(c.hex)} title={c.nombre}><span>{c.nombre}</span></button>)}
+        <label className="tela libre" title="Cualquier color"><input type="color" value={hex} onChange={(e) => setHex(e.target.value.toUpperCase())} aria-label="Elegir cualquier color" /><span>Otro</span></label>
+      </div>
 
       <section><Veredicto hex={hex} v={v} /></section>
 
-      <section>
-        <h2>Te favorecen</h2>
-        <div className="swatches">{buenos.map((c) => <Muestra key={c.hex} hex={c.hex} nombre={c.nombre} pressed={c.hex === hex} onClick={() => setHex(c.hex)} />)}</div>
-        <h2 style={{ marginTop: 20 }}>Para comparar (lejos de la cara)</h2>
-        <div className="swatches">{malos.map((c) => <Muestra key={c.hex} hex={c.hex} nombre={c.nombre} bad pressed={c.hex === hex} onClick={() => setHex(c.hex)} />)}</div>
-        <label className="row" style={{ marginTop: 12 }}>
-          <input type="color" className="input" value={hex} onChange={(e) => setHex(e.target.value.toUpperCase())} />
-          <span>Prueba cualquier otro color</span>
-        </label>
-      </section>
-
-      <section>
-        <h2>Ajustes de la muñeca</h2>
-        <div className="stack">
-          <div className="row"><span className="small" style={{ width: 64 }}>Escote</span><div className="seg">{([['V', 'En V'], ['R', 'Redondo'], ['B', 'Barco']] as const).map(([k, t]) => <button key={k} aria-pressed={escote === k} onClick={() => setEscote(k)}>{t}</button>)}</div></div>
-          <div className="row"><span className="small" style={{ width: 64 }}>Metal</span><div className="seg">{([['oro', 'Oro'], ['plata', 'Plata']] as const).map(([k, t]) => <button key={k} aria-pressed={metal === k} onClick={() => setMetal(k)}>{t}</button>)}</div></div>
-          <div className="row"><span className="small" style={{ width: 64 }}>Labios</span><div className="seg">{LABIOS.map(([t, h]) => <button key={h} aria-pressed={labio === h} onClick={() => setLabio(h)}>{t}</button>)}</div></div>
-        </div>
-        <p className="tip" style={{ marginTop: 16 }}>Fíjate en la foto, no en la muñeca. Un color te favorece si la piel se ve uniforme, las ojeras se suavizan y los ojos parecen más claros. Te perjudica si la piel amarillea o se ve gris, o si la ropa «llega» antes que tu cara.</p>
-      </section>
+      {vista === '3d' ? (
+        <section className="ajustes">
+          <Opciones etiqueta="Escote" valor={escote} onChange={setEscote} opciones={[['V', 'En V'], ['R', 'Redondo'], ['B', 'Barco']]} />
+          <Opciones etiqueta="Manga" valor={manga} onChange={setManga} opciones={[['larga', 'Larga'], ['sin', 'Sin manga']]} />
+          <Opciones etiqueta="Tejido" valor={tejido} onChange={setTejido} opciones={[['mate', 'Mate'], ['saten', 'Satén'], ['terciopelo', 'Terciopelo']]} />
+          <Opciones etiqueta="Metal" valor={metal} onChange={setMetal} opciones={[['plata', 'Plata'], ['oro', 'Oro']]} />
+          <div className="opcion"><span>Labios</span>
+            <div className="row">{LABIOS.map(([t, h]) => <button key={t} className="chip" aria-pressed={labio === h} onClick={() => setLabio(h)}><i className="dot" style={{ background: h ?? '#C27A76' }} />{t}</button>)}</div>
+          </div>
+          <p className="tip">Es una figura estilizada con tus colores (piel, pelo, ojos y cejas). Para la prueba más fiel, usa «Mi foto»: un color te favorece si la piel se ve uniforme y los ojos más claros.</p>
+        </section>
+      ) : (
+        <section className="row">
+          <button className="btn ghost sm" onClick={() => setConfig(true)}>{datos ? 'Cambiar foto' : 'Añadir foto'}</button>
+        </section>
+      )}
 
       <Hoja abierta={config} onCerrar={() => setConfig(false)} titulo="Tu foto del probador">
         <ConfigFoto onListo={(d) => { setDatos(d); setConfig(false); toast('Foto guardada en este móvil'); }} onBorrar={datos ? () => { setDatos(null); setConfig(false); } : undefined} />

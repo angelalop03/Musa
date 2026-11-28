@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Veredicto as V } from '../lib/color';
-import { tinta } from '../lib/color';
+import { tinta, sombrear } from '../lib/color';
 import { Icono } from './Iconos';
 
 export function Semaforo({ nivel }: { nivel: V['nivel'] }) {
@@ -18,23 +18,17 @@ export const CLASE_NIVEL = { verde: 'ok', ambar: 'mid', rojo: 'no' } as const;
 export function Veredicto({ hex, v, extra }: { hex: string; v: V; extra?: ReactNode }) {
   return (
     <div className="stack">
-      <div className="veredicto" role="status">
-        <span className="big" style={{ background: hex }} />
-        <div style={{ flex: 1 }}>
-          <span className={'tag ' + CLASE_NIVEL[v.nivel]}>{v.titulo}</span>
-          <p style={{ margin: '6px 0 0' }}>{v.motivo}</p>
-          <p className="small" style={{ margin: '4px 0 0' }}>Color detectado {hex.toUpperCase()}</p>
-        </div>
-        <Semaforo nivel={v.nivel} />
+      <div className={'veredicto2 ' + v.nivel} role="status" style={{ ['--c' as string]: hex, ['--c2' as string]: sombrear(hex, 0.72), color: tinta(hex) }}>
+        <div className="v2-cab"><span className="kicker" style={{ color: 'inherit', opacity: 0.8 }}>Veredicto · {hex.toUpperCase()}</span><Semaforo nivel={v.nivel} /></div>
+        <b className="v2-tit">{v.titulo}.</b>
+        <p>{v.motivo}</p>
       </div>
       {v.nivel !== 'verde' && (
         <div>
-          <p className="small" style={{ margin: '0 0 6px' }}>Mejor en estos tonos de tu paleta:</p>
-          <div className="row">
+          <p className="small" style={{ margin: '0 0 8px' }}>Mejor en estos tonos de tu paleta:</p>
+          <div className="mini-telas">
             {v.alternativas.map((a) => (
-              <span key={a.hex} className="chip" style={{ cursor: 'default' }}>
-                <i className="dot" style={{ background: a.hex }} />{a.nombre}
-              </span>
+              <span key={a.hex} className="mini-tela"><i style={{ ['--c' as string]: a.hex, ['--c2' as string]: sombrear(a.hex, 0.7) }} />{a.nombre}</span>
             ))}
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CATEGORIAS, paleta, type ColorPaleta } from '../data';
-import { Cabecera, Hoja, Muestra, toast } from '../components/comun';
-import { tinta } from '../lib/color';
+import { Cabecera, Hoja, toast } from '../components/comun';
+import { tinta, sombrear } from '../lib/color';
 
 export default function Paleta() {
   const [sel, setSel] = useState<ColorPaleta | null>(null);
@@ -18,8 +18,14 @@ export default function Paleta() {
           <section key={cat.id}>
             <h2 style={{ marginBottom: 2 }}>{cat.nombre}</h2>
             <p className="small" style={{ marginTop: 0, marginBottom: 10 }}>{cat.texto}</p>
-            <div className="swatches">
-              {cs.map((c) => <Muestra key={c.hex} hex={c.hex} nombre={c.nombre} sub={c.hex} bad={c.categoria === 'evitar'} onClick={() => setSel(c)} />)}
+            <div className="perchero">
+              {cs.map((c, i) => (
+                <button key={c.hex} className={'colgada' + (c.categoria === 'evitar' ? ' mal' : '')} onClick={() => setSel(c)}
+                  style={{ ['--c' as string]: c.hex, ['--c2' as string]: sombrear(c.hex, 0.68), color: tinta(c.hex), animationDelay: `${i * 60}ms` }}>
+                  <span className="gancho" aria-hidden="true" />
+                  <b>{c.nombre}</b><small>{c.hex}</small>
+                </button>
+              ))}
             </div>
           </section>
         );

@@ -23,34 +23,3 @@ export function siluetaSVG(tipo: TipoPrenda, hex: string | null, id = 'g') {
   const gid = `${id}-${h.slice(1)}`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>${grad(gid, h)}</defs><g stroke-width="1.2" stroke-linejoin="round">${FORMAS[tipo](`url(#${gid})`, sombrear(h, 0.6))}</g>${hex ? '' : '<text x="50" y="98" font-size="7" text-anchor="middle" fill="#7a7380" font-family="Inter,sans-serif">color por confirmar</text>'}</svg>`;
 }
-
-// Figura de moda con el look completo
-export function figuraSVG(o: { id: string; arriba: string; tipoArriba: TipoPrenda; abajo: string; falda: boolean; bolso?: string | null; metal: 'oro' | 'plata'; labio: string }) {
-  const skin = '#D3A486', hair = '#3A2A22';
-  const m = o.metal === 'oro' ? '#e0bf5a' : '#c9ccd3';
-  const ga = `<linearGradient id="fa${o.id}" x1="0" x2="1"><stop offset="0" stop-color="${sombrear(o.arriba, 1.06)}"/><stop offset=".6" stop-color="${o.arriba}"/><stop offset="1" stop-color="${sombrear(o.arriba, 0.8)}"/></linearGradient>`;
-  const gb = `<linearGradient id="fb${o.id}" x1="0" x2="1"><stop offset="0" stop-color="${sombrear(o.abajo, 1.1)}"/><stop offset=".6" stop-color="${o.abajo}"/><stop offset="1" stop-color="${sombrear(o.abajo, 0.75)}"/></linearGradient>`;
-  const vestido = o.tipoArriba === 'vestido';
-  const escote = o.tipoArriba === 'body' || o.tipoArriba === 'vestido' ? 'L56 58 L60 76 L64 58' : o.tipoArriba === 'jersey' ? 'L55 58 Q60 64 65 58' : 'L56 58 L60 70 L64 58';
-  const bajo = vestido
-    ? `<path d="M46 104 L74 104 L84 176 L36 176Z" fill="url(#fa${o.id})"/>`
-    : o.falda
-      ? `<path d="M46 104 L74 104 L82 162 L38 162Z" fill="url(#fb${o.id})"/><path d="M50 162 L50 190 M70 162 L70 190" stroke="${skin}" stroke-width="5" stroke-linecap="round"/>`
-      : `<path d="M46 104 L74 104 L76 188 L64 188 L60 122 L56 188 L44 188Z" fill="url(#fb${o.id})"/>`;
-  const piernas = vestido ? `<path d="M50 176 L50 190 M70 176 L70 190" stroke="${skin}" stroke-width="5" stroke-linecap="round"/>` : '';
-  return `<svg viewBox="0 0 120 200" role="img" aria-label="Figura con el look"><defs>${ga}${gb}</defs>
-  <path d="M60 12 C46 12 42 24 43 38 C44 54 40 66 44 78 L76 78 C80 66 76 54 77 38 C78 24 74 12 60 12Z" fill="${hair}"/>
-  <rect x="55" y="44" width="10" height="16" fill="${skin}"/>
-  <ellipse cx="60" cy="32" rx="11" ry="14" fill="${skin}"/>
-  <path d="M49 28 C50 18 56 16 60 16 C66 16 71 20 71 30 C68 22 62 20 56 24 C53 26 50 28 49 28Z" fill="${hair}"/>
-  <path d="M53 28 h5 M62 28 h5" stroke="#1E1815" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M56 39 Q60 42 64 39" stroke="${o.labio}" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-  <circle cx="48.5" cy="36" r="2.4" fill="none" stroke="${m}" stroke-width="1.2"/><circle cx="71.5" cy="36" r="2.4" fill="none" stroke="${m}" stroke-width="1.2"/>
-  <path d="M42 60 Q50 56 56 58 ${escote} Q70 56 78 60 L82 100 L74 104 L46 104 L38 100Z" fill="url(#fa${o.id})"/>
-  <path d="M42 60 L34 98 L39 100 L46 72 M78 60 L86 98 L81 100 L74 72" fill="url(#fa${o.id})"/>
-  <circle cx="36" cy="101" r="3" fill="${skin}"/><circle cx="84" cy="101" r="3" fill="${skin}"/>
-  ${bajo}${piernas}
-  <path d="M42 190 l10 0 l0 4 l-12 0Z M62 190 l10 0 l2 4 l-12 0Z" fill="#141216"/>
-  ${o.bolso ? `<path d="M88 92 Q93 80 98 92" fill="none" stroke="${o.bolso}" stroke-width="1.6"/><rect x="84" y="92" width="18" height="14" rx="3" fill="${o.bolso}"/>` : ''}
-  </svg>`;
-}

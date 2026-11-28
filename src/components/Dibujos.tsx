@@ -4,7 +4,7 @@ import type { Producto } from '../data';
 
 const SKIN = '#D3A486', HAIR = '#3A2A22', BROW = '#1E1815';
 
-const Z: Record<Zona, string> = {
+export const Z: Record<Zona, string> = {
   face: '<path d="M120,30 C165,30 176,72 175,105 C174,145 152,178 120,190 C88,178 66,145 65,105 C64,72 75,30 120,30Z"/>',
   forehead: '<path d="M78,70 Q120,30 162,70 Q150,52 120,46 Q90,52 78,70Z"/><ellipse cx="72" cy="84" rx="6" ry="13"/><ellipse cx="168" cy="84" rx="6" ry="13"/>',
   lids: '<ellipse cx="98" cy="102" rx="13" ry="6"/><ellipse cx="142" cy="102" rx="13" ry="6"/>',

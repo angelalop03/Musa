@@ -1,169 +1,250 @@
-import { useEffect, useMemo, useState } from 'react';
-import { RUTINAS, C } from '../data/rutinas';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { RUTINAS, C, type Zona } from '../data/rutinas';
 import { VALORACION, comprasIniciales, type Producto } from '../data';
 import { useGuardado, id } from '../lib/db';
 import { useProductos } from '../lib/stores';
 import { Cara, DibujoProducto } from '../components/Dibujos';
 import { Cabecera, Hoja, toast } from '../components/comun';
 import { Icono } from '../components/Iconos';
+import type { Capa } from '../three/texturas';
 
-type Vista = 'rutinas' | 'neceser' | 'mascara';
+const Avatar3D = lazy(() => import('../components/Avatar3D'));
+type Vista = 'maquillate' | 'tocador' | 'mascara';
 
 export default function Maquillaje() {
-  const [vista, setVista] = useGuardado<Vista>('maq-vista', 'rutinas');
+  const [vista, setVista] = useGuardado<Vista>('maq-vista2', 'maquillate');
   return (
     <div>
-      <Cabecera titulo="Maquillaje" lede="Tus rutinas paso a paso, tu neceser y el arreglo para la máscara." />
+      <Cabecera titulo="Maquillaje" lede="Tu cara en 3D se maquilla contigo, paso a paso. En el tocador te pruebas tus productos." />
       <div className="seg full" style={{ marginTop: 14 }}>
-        <button aria-pressed={vista === 'rutinas'} onClick={() => setVista('rutinas')}>Rutinas</button>
-        <button aria-pressed={vista === 'neceser'} onClick={() => setVista('neceser')}>Neceser</button>
+        <button aria-pressed={vista === 'maquillate'} onClick={() => setVista('maquillate')}>Maquíllate</button>
+        <button aria-pressed={vista === 'tocador'} onClick={() => setVista('tocador')}>Tocador</button>
         <button aria-pressed={vista === 'mascara'} onClick={() => setVista('mascara')}>Máscara</button>
       </div>
-      {vista === 'rutinas' && <Rutinas />}
-      {vista === 'neceser' && <Neceser />}
+      {vista === 'maquillate' && <Maquillate />}
+      {vista === 'tocador' && <Tocador />}
       {vista === 'mascara' && <Mascara />}
     </div>
   );
 }
 
+const Escenario3D = ({ capas, labio, resalte, children }: { capas: Capa[]; labio?: string | null; resalte?: Zona[]; children?: React.ReactNode }) => (
+  <section className="escenario cara">
+    <Suspense fallback={<div className="avatar-lienzo cargando3d"><span className="cargando"><i /><i /><i /></span></div>}>
+      <Avatar3D className="avatar-lienzo" estado={{ encuadre: 'cara', girar: false, prenda: '#1C1A1E', escote: 'R', tejido: 'mate', maquillaje: capas, labio: labio ?? null, resalte: resalte ?? [] }} />
+    </Suspense>
+    {children}
+  </section>
+);
+
+// Lo que se pinta en la cara: sin hidratante, polvos ni spray (no se ven)
+const visible = (z: [Zona, string, number?]) => z[0] !== 'spray' && z[1].toLowerCase() !== '#ffffff';
+
 function useCuentaAtras() {
   const [fin, setFin] = useState<number | null>(null);
+  const [total, setTotal] = useState(1);
   const [ahora, setAhora] = useState(Date.now());
-  const [etiqueta, setEtiqueta] = useState('');
   useEffect(() => {
     if (!fin) return;
     const t = setInterval(() => {
       const n = Date.now(); setAhora(n);
-      if (n >= fin) { setFin(null); navigator.vibrate?.([200, 100, 200]); toast(`Listo: ${etiqueta}`); }
+      if (n >= fin) { setFin(null); navigator.vibrate?.([200, 100, 200]); toast('¡Tiempo! Pasa al siguiente paso'); }
     }, 250);
     return () => clearInterval(t);
-  }, [fin, etiqueta]);
-  const restante = fin ? Math.max(0, Math.ceil((fin - ahora) / 1000)) : 0;
-  return { activo: !!fin, restante, etiqueta, iniciar: (min: number, e: string) => { setEtiqueta(e); setAhora(Date.now()); setFin(Date.now() + min * 60000); }, parar: () => setFin(null) };
+  }, [fin]);
+  const restante = fin ? Math.max(0, (fin - ahora) / 1000) : 0;
+  return { activo: !!fin, restante, fraccion: fin ? restante / total : 0, iniciar: (min: number) => { setTotal(min * 60); setAhora(Date.now()); setFin(Date.now() + min * 60000); }, parar: () => setFin(null) };
 }
 
-function Rutinas() {
+function Maquillate() {
   const [rid, setRid] = useGuardado('maq-rutina', RUTINAS[1].id);
   const r = RUTINAS.find((x) => x.id === rid) ?? RUTINAS[0];
   const [hechos, setHechos] = useGuardado<number[]>('rutina:' + r.id, []);
+  const [paso, setPaso] = useState(0);
+  const [antes, setAntes] = useState(false);
   const [productos] = useProductos();
   const reloj = useCuentaAtras();
-  const total = r.pasos.reduce((s, p) => s + p.min, 0);
+  const toque = useRef<number | null>(null);
+  const i = Math.min(paso, r.pasos.length - 1);
+  const p = r.pasos[i];
+  const total = r.pasos.reduce((s, x) => s + x.min, 0);
+
+  useEffect(() => { setPaso(Math.min(r.pasos.length - 1, hechos.length)); }, [r.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const capas = useMemo<Capa[]>(() => antes ? [] : r.pasos.flatMap((s, k) => (hechos.includes(k) || k === i ? s.z.filter(visible) : [])), [antes, r, hechos, i]);
+  const ir = (k: number) => { reloj.parar(); setPaso(Math.max(0, Math.min(r.pasos.length - 1, k))); };
+  const hecho = () => {
+    navigator.vibrate?.(12);
+    setHechos((h) => (h.includes(i) ? h : [...h, i]));
+    if (i < r.pasos.length - 1) ir(i + 1); else toast('¡Lista! Estás espectacular');
+  };
   const prod = (pid: string) => productos.find((x) => x.id === pid);
-  const caraFinal = useMemo(() => r.pasos.flatMap((p) => p.z).filter(([k]) => !['face', 'spray', 'primerEye', 'under', 'tzone'].includes(k)), [r]);
 
   return (
     <>
-      <div className="chips" style={{ marginTop: 12 }}>
-        {RUTINAS.map((x) => <button key={x.id} className="chip" aria-pressed={x.id === r.id} onClick={() => setRid(x.id)}>{x.corto}</button>)}
+      <div className="rutinas" role="tablist">
+        {RUTINAS.map((x) => <button key={x.id} role="tab" aria-selected={x.id === r.id} onClick={() => setRid(x.id)}><b>{x.corto}</b><span>{x.pasos.reduce((s, y) => s + y.min, 0)} min</span></button>)}
       </div>
-      <section className="rutina-hero">
-        <Cara zonas={caraFinal} className="fc" />
-        <div>
-          <span className="kicker">{r.momento}</span>
-          <h2 style={{ margin: '2px 0 4px' }}>{r.nombre}</h2>
-          <p className="small" style={{ margin: 0 }}>{r.descripcion}</p>
-          <p className="small" style={{ margin: '6px 0 0' }}>{r.pasos.length} pasos · ≈ {total} min</p>
+
+      <Escenario3D capas={capas} resalte={antes ? [] : p.z.map((z) => z[0]).filter((z) => z !== 'spray' && z !== 'face')}>
+        <div className="escenario-top">
+          <div className="seg mini"><button aria-pressed={antes} onClick={() => setAntes(true)}>Antes</button><button aria-pressed={!antes} onClick={() => setAntes(false)}>Después</button></div>
+          <span className="sp" />
+          <span className="chip vidrio" style={{ cursor: 'default' }}>{hechos.length}/{r.pasos.length} · {total}′</span>
+        </div>
+        <div className="escenario-pie">
+          <span className="paso-num">{String(i + 1).padStart(2, '0')}</span>
+          <span className="nombre-color" style={{ fontSize: 'clamp(24px, 7vw, 34px)' }}>{p.t}</span>
+        </div>
+      </Escenario3D>
+
+      <div className="tramos" aria-label="Pasos">
+        {r.pasos.map((s, k) => <button key={k} className={(hechos.includes(k) ? 'hecho ' : '') + (k === i ? 'actual' : '')} onClick={() => ir(k)} aria-label={`Paso ${k + 1}: ${s.t}`} />)}
+      </div>
+
+      <section className="paso-panel"
+        onPointerDown={(e) => { toque.current = e.clientX; }}
+        onPointerUp={(e) => { if (toque.current === null) return; const dx = e.clientX - toque.current; toque.current = null; if (Math.abs(dx) > 60) ir(i + (dx < 0 ? 1 : -1)); }}>
+        <div className="estante-paso">
+          {p.p.map((pid) => {
+            if (pid.startsWith('~')) return <figure key={pid} className="frasco"><span className="drw vacio-prod">?</span><figcaption>{pid.slice(1)}</figcaption></figure>;
+            const x = prod(pid);
+            if (!x) return null;
+            return <figure key={pid} className={'frasco' + (x.agotado ? ' agotado' : '')}><DibujoProducto p={x} /><figcaption><b>{x.marca !== '—' && x.marca !== '?' ? x.marca : ''}</b>{x.nombre}</figcaption></figure>;
+          })}
+        </div>
+        <ol className="how grande">{p.h.map((h) => <li key={h}>{h}</li>)}</ol>
+        {p.tip && <div className="consejo"><b>Truco</b>{p.tip}</div>}
+        {p.no && <div className="evita"><b>Evita</b>{p.no}</div>}
+
+        <div className="mando">
+          <button className="iconbtn" onClick={() => ir(i - 1)} disabled={i === 0} aria-label="Paso anterior"><Icono n="atras" /></button>
+          <button className={'reloj' + (reloj.activo ? ' on' : '')} onClick={() => (reloj.activo ? reloj.parar() : reloj.iniciar(p.min))} aria-label={reloj.activo ? 'Parar temporizador' : `Temporizador de ${p.min} minutos`} style={{ ['--f' as string]: reloj.fraccion }}>
+            <span>{reloj.activo ? `${Math.floor(reloj.restante / 60)}:${String(Math.floor(reloj.restante % 60)).padStart(2, '0')}` : `${p.min}′`}</span>
+          </button>
+          <button className="btn wine hecho-btn" onClick={hecho}>{hechos.includes(i) ? 'Siguiente' : 'Hecho'} <Icono n="flecha" size={18} /></button>
+        </div>
+        <div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}>
+          <span className="small">Desliza para cambiar de paso · Toca la cara para girarla</span>
+          {hechos.length > 0 && <button className="btn ghost sm" onClick={() => { setHechos([]); ir(0); }}>Empezar de nuevo</button>}
         </div>
       </section>
-
-      <div className="bar">
-        <div className="track"><i style={{ width: `${(hechos.length / r.pasos.length) * 100}%` }} /></div>
-        <span className="small" style={{ whiteSpace: 'nowrap' }}>{reloj.activo ? `⏱ ${Math.floor(reloj.restante / 60)}:${String(reloj.restante % 60).padStart(2, '0')}` : `${hechos.length} de ${r.pasos.length}`}</span>
-        {reloj.activo
-          ? <button className="btn ghost sm" onClick={reloj.parar}>Parar</button>
-          : <button className="btn ghost sm" onClick={() => { setHechos([]); scrollTo({ top: 0 }); }}>Reiniciar</button>}
-      </div>
-
-      {r.pasos.map((p, i) => {
-        const hecho = hechos.includes(i);
-        return (
-          <article key={r.id + i} className={'paso' + (hecho ? ' hecho' : '')}>
-            <Cara zonas={p.z} className="fc" />
-            <div className="cuerpo">
-              <div className="sh">
-                <button className="num btnnum" aria-label={hecho ? `Paso ${i + 1} hecho: desmarcar` : `Marcar el paso ${i + 1} como hecho`} onClick={() => { navigator.vibrate?.(10); setHechos((h) => (hecho ? h.filter((x) => x !== i) : [...h, i])); }}>{hecho ? '✓' : i + 1}</button>
-                <h3>{p.t}</h3><span className="small">{p.min}′</span>
-              </div>
-              <div className="prods">
-                {p.p.map((pid) => {
-                  if (pid.startsWith('~')) return <span key={pid} className="prod" style={{ paddingLeft: 10 }}>{pid.slice(1)}</span>;
-                  const x = prod(pid);
-                  if (!x) return null;
-                  return <span key={pid} className="prod" style={x.agotado ? { opacity: .5, textDecoration: 'line-through' } : undefined}><DibujoProducto p={x} />{x.marca !== '—' && x.marca !== '?' ? x.marca + ' ' : ''}{x.nombre}</span>;
-                })}
-              </div>
-              <ol className="how">{p.h.map((h) => <li key={h}>{h}</li>)}</ol>
-              {p.tip && <div className="consejo"><b>Truco</b>{p.tip}</div>}
-              {p.no && <div className="evita"><b>Evita</b>{p.no}</div>}
-              <div className="row" style={{ marginTop: 4 }}>
-                <label className="check"><input type="checkbox" checked={hecho} onChange={(e) => setHechos((h) => (e.target.checked ? [...h, i] : h.filter((x) => x !== i)))} /> Hecho</label>
-                <button className="btn ghost sm" onClick={() => reloj.iniciar(p.min, p.t)}><Icono n="reloj" size={16} /> {p.min} min</button>
-              </div>
-            </div>
-          </article>
-        );
-      })}
-      <p className="tip" style={{ marginTop: 16 }}>Regla de oro: un único punto fuerte. O labio intenso, o ojo intenso.</p>
+      <p className="tip" style={{ marginTop: 18 }}>Regla de oro: un único punto fuerte. O labio intenso, o ojo intenso.</p>
     </>
   );
 }
 
-const GRUPOS: [string, string[]][] = [
-  ['Todo', []],
-  ['Piel', ['hidratante', 'contorno-ojos', 'base', 'corrector', 'precorrector', 'polvos', 'fijador']],
-  ['Bronce y colorete', ['bronceador-crema', 'bronceador-polvo', 'polvo-bronce', 'colorete', 'colorete-barra', 'iluminador', 'iluminador-crema']],
-  ['Ojos', ['prebase-ojos', 'paleta-sombras', 'lapiz-ojos', 'mascara', 'sombra-barra']],
-  ['Labios', ['perfilador', 'gloss']],
+// ---------- Tocador: pruébate tus productos ----------
+const ESTANTES: [string, string[]][] = [
+  ['Labios', ['gloss', 'perfilador']],
+  ['Mejillas', ['colorete', 'colorete-barra', 'bronceador-crema', 'bronceador-polvo', 'polvo-bronce', 'iluminador', 'iluminador-crema']],
+  ['Ojos', ['paleta-sombras', 'sombra-barra', 'lapiz-ojos', 'mascara', 'prebase-ojos']],
+  ['Piel', ['hidratante', 'contorno-ojos', 'precorrector', 'corrector', 'base', 'polvos', 'fijador']],
   ['Brochas', ['brocha']],
 ];
 
-function Neceser() {
+// Qué zona pinta cada tipo de producto al probarlo
+function capasDe(p: Producto): { capas: Capa[]; labio?: string } | null {
+  const h = p.hex ?? '#b46a78';
+  switch (p.tipo) {
+    case 'gloss': case 'perfilador': return { capas: [], labio: h };
+    case 'colorete': case 'colorete-barra': return { capas: [['cheeks', h, 0.6]] };
+    case 'bronceador-crema': case 'bronceador-polvo': case 'polvo-bronce': return { capas: [['hollows', h, 0.6], ['temples', h, 0.45], ['jaw', h, 0.35]] };
+    case 'iluminador': case 'iluminador-crema': return { capas: [['high', h, 0.95]] };
+    case 'paleta-sombras': return { capas: [['crease', '#8a5a43', 0.6], ['lids', h, 0.55], ['outerV', C.plum, 0.6]] };
+    case 'sombra-barra': return { capas: [['inner', h, 0.95], ['lids', h, 0.35]] };
+    case 'lapiz-ojos': return { capas: [['lower', h, 0.85], ['upperLine', h, 0.7]] };
+    case 'mascara': return { capas: [['lashes', C.brow, 0.95]] };
+    case 'base': return { capas: [['face', h, 0.35]] };
+    case 'corrector': case 'precorrector': return { capas: [['under', h, 0.75]] };
+    default: return null;
+  }
+}
+
+function Tocador() {
   const [productos, setProductos, borrar] = useProductos();
-  const [grupo, setGrupo] = useState('Todo');
   const [sel, setSel] = useState<Producto | null>(null);
+  const [puestos, setPuestos] = useState<string[]>([]);
+  const [editar, setEditar] = useState<Producto | null>(null);
   const [nuevo, setNuevo] = useState(false);
   const [compras, setCompras] = useGuardado<{ txt: string; hecho: boolean }[]>('compras-maq', comprasIniciales.map((txt) => ({ txt, hecho: false })));
-  const tipos = GRUPOS.find((g) => g[0] === grupo)![1];
-  const lista = productos.filter((p) => !tipos.length || tipos.includes(p.tipo));
-  const revisar = productos.filter((p) => p.valoracion === 'revisar').length;
 
+  const probados = puestos.map((pid) => productos.find((x) => x.id === pid)).filter(Boolean) as Producto[];
+  const capas = probados.flatMap((p) => capasDe(p)?.capas ?? []);
+  const labio = [...probados].reverse().map((p) => capasDe(p)?.labio).find(Boolean) ?? null;
+  const tocar = (p: Producto) => {
+    setSel(p);
+    if (!capasDe(p)) return;
+    navigator.vibrate?.(8);
+    setPuestos((l) => (l.includes(p.id) ? l.filter((x) => x !== p.id) : [...l.filter((x) => { const o = productos.find((y) => y.id === x); return !(o && capasDe(o)?.labio && capasDe(p)?.labio); }), p.id]));
+  };
   const guardar = (p: Producto) => {
     setProductos((l) => (l.some((x) => x.id === p.id) ? l.map((x) => (x.id === p.id ? p : x)) : [p, ...l]));
-    setSel(null); setNuevo(false);
+    setEditar(null); setNuevo(false); setSel(p);
   };
 
   return (
     <>
-      {revisar > 0 && <p className="aviso" style={{ marginTop: 14 }}>Tienes {revisar} productos marcados como «revisar»: son tonos deducidos de fotos o del tutorial antiguo. Tócalos para confirmarlos.</p>}
-      <div className="chips" style={{ marginTop: 12 }}>
-        {GRUPOS.map(([g]) => <button key={g} className="chip" aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{g}</button>)}
-      </div>
-      <div className="inv" style={{ marginTop: 12 }}>
-        <button className="invp" onClick={() => setNuevo(true)} style={{ alignItems: 'center', justifyContent: 'center', color: 'var(--mute)' }}><Icono n="mas" size={28} /><b>Añadir producto</b></button>
-        {lista.map((p) => (
-          <button key={p.id} className={'invp' + (p.agotado ? ' agotado' : '')} onClick={() => setSel(p)}>
-            <DibujoProducto p={p} />
-            <span className="small">{p.marca}</span>
-            <b>{p.nombre}</b>
-            <span className={'tag ' + VALORACION[p.valoracion].cls} style={{ alignSelf: 'flex-start' }}>{p.agotado ? 'Agotado' : VALORACION[p.valoracion].txt}</span>
-          </button>
-        ))}
-      </div>
+      <Escenario3D capas={capas} labio={labio}>
+        <div className="escenario-top">
+          <span className="chip vidrio" style={{ cursor: 'default' }}>{probados.length ? `Llevas ${probados.length}` : 'Toca un producto para probártelo'}</span>
+          <span className="sp" />
+          {probados.length > 0 && <button className="chip vidrio" onClick={() => setPuestos([])}>Desmaquillar</button>}
+        </div>
+        {sel && (
+          <div className="escenario-pie">
+            <span className="small" style={{ color: 'inherit', opacity: .75 }}>{sel.marca}</span>
+            <span className="nombre-color" style={{ fontSize: 'clamp(22px, 6.5vw, 30px)' }}>{sel.nombre}</span>
+          </div>
+        )}
+      </Escenario3D>
+
+      {sel && (
+        <section className="ficha-prod">
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <span className={'tag ' + VALORACION[sel.valoracion].cls}>{sel.agotado ? 'Agotado' : VALORACION[sel.valoracion].txt}</span>
+            <button className="btn ghost sm" onClick={() => setEditar(sel)}>Editar</button>
+          </div>
+          <p style={{ margin: '8px 0 0' }}>{sel.uso}</p>
+          {sel.nota && <p className="small">{sel.nota}</p>}
+          {!capasDe(sel) && <p className="small">Este no se ve en la cara: es de preparación o de fijar.</p>}
+        </section>
+      )}
+
+      {ESTANTES.map(([nombre, tipos]) => {
+        const lista = productos.filter((p) => tipos.includes(p.tipo));
+        if (!lista.length) return null;
+        return (
+          <section key={nombre} className="estante">
+            <h3 className="estante-tit"><span className="it">{nombre}</span><span className="small">{lista.length}</span></h3>
+            <div className="balda">
+              {lista.map((p) => (
+                <button key={p.id} className={'frasco' + (puestos.includes(p.id) ? ' puesto' : '') + (sel?.id === p.id ? ' sel' : '') + (p.agotado ? ' agotado' : '')} onClick={() => tocar(p)} aria-pressed={puestos.includes(p.id)}>
+                  <DibujoProducto p={p} />
+                  <span className="etq">{p.nombre}</span>
+                  {p.valoracion === 'revisar' && <i className="aviso-punto" title="Revisar tono" />}
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+      <div className="row" style={{ marginTop: 16 }}><button className="btn ghost sm" onClick={() => setNuevo(true)}><Icono n="mas" size={16} /> Añadir producto</button></div>
 
       <section>
-        <h2>Compras recomendadas</h2>
-        {compras.map((c, i) => (
-          <label key={c.txt} className="check" style={{ display: 'flex' }}>
-            <input type="checkbox" checked={c.hecho} onChange={(e) => setCompras((l) => l.map((x, j) => (j === i ? { ...x, hecho: e.target.checked } : x)))} />
-            <span style={c.hecho ? { textDecoration: 'line-through', color: 'var(--mute)' } : undefined}>{c.txt}</span>
-          </label>
-        ))}
-        <p className="small">El polvo translúcido ya no hace falta: tu Huda Easy Bake hace ese papel.</p>
+        <div className="sec"><div><span className="kicker">Lista de la compra</span><h2>Te falta</h2></div></div>
+        <ol className="indice">
+          {compras.map((c, k) => (
+            <li key={c.txt}><label className="check" style={{ display: 'flex', margin: 0 }}>
+              <input type="checkbox" checked={c.hecho} onChange={(e) => setCompras((l) => l.map((x, j) => (j === k ? { ...x, hecho: e.target.checked } : x)))} />
+              <span style={c.hecho ? { textDecoration: 'line-through', color: 'var(--mute)' } : undefined}>{c.txt}</span>
+            </label></li>
+          ))}
+        </ol>
       </section>
 
-      <Hoja abierta={!!sel || nuevo} onCerrar={() => { setSel(null); setNuevo(false); }} titulo={nuevo ? 'Nuevo producto' : sel?.nombre ?? ''}>
-        <FormProducto p={sel} onGuardar={guardar} onBorrar={sel ? () => { borrar(sel.id); setSel(null); toast('Producto eliminado'); } : undefined} />
+      <Hoja abierta={!!editar || nuevo} onCerrar={() => { setEditar(null); setNuevo(false); }} titulo={nuevo ? 'Nuevo producto' : editar?.nombre ?? ''}>
+        <FormProducto p={editar} onGuardar={guardar} onBorrar={editar ? () => { borrar(editar.id); setEditar(null); setSel(null); toast('Producto eliminado'); } : undefined} />
       </Hoja>
     </>
   );
@@ -176,7 +257,6 @@ function FormProducto({ p, onGuardar, onBorrar }: { p: Producto | null; onGuarda
   const set = <K extends keyof Producto>(k: K, v: Producto[K]) => setF((x) => ({ ...x, [k]: v }));
   return (
     <div className="stack">
-      {p && <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><DibujoProducto p={f} /><div><span className="small">{f.marca}</span><p style={{ margin: 0 }}>{f.uso}</p>{f.nota && <p className="small">{f.nota}</p>}</div></div>}
       <div className="grid2">
         <label className="field"><span>Marca</span><input className="input" value={f.marca} onChange={(e) => set('marca', e.target.value)} /></label>
         <label className="field"><span>Tipo</span><select className="input" value={f.tipo} onChange={(e) => set('tipo', e.target.value)}>{TIPOS_PROD.map((t) => <option key={t} value={t}>{t.replace(/-/g, ' ')}</option>)}</select></label>
@@ -203,7 +283,7 @@ function Mascara() {
   const P: [string, string, [string, string][]][] = [
     ['q1', '¿Cuándo te pasa?', [['pronto', 'A las 2–3 horas'], ['tarde', 'Al final del día']]],
     ['q2', '¿Te pones máscara abajo?', [['si', 'Sí'], ['no', 'No']]],
-    ['q3', '¿Tu párpado o tu ojera brillan (son grasos)?', [['si', 'Sí, brillan'], ['no', 'No']]],
+    ['q3', '¿Tu párpado o tu ojera brillan?', [['si', 'Sí, brillan'], ['no', 'No']]],
   ];
   const listo = P.every(([k]) => r[k]);
   const diag: string[] = [];
@@ -216,28 +296,25 @@ function Mascara() {
   }
   return (
     <>
-      <section>
-        <h2>Por qué se te corre a la ojera</h2>
-        <p>Casi nunca es solo culpa de la máscara. Suele fallar lo que hay debajo: corrector sin sellar, demasiado contorno de ojos, piel grasa o máscara en las pestañas de abajo.</p>
-        <div className="stack" style={{ marginTop: 12 }}>
-          {P.map(([k, t, ops]) => (
-            <div key={k}><b>{t}</b><div className="row" style={{ marginTop: 6 }}>{ops.map(([v, l]) => <button key={v} className="chip" aria-pressed={r[k] === v} onClick={() => setR((x) => ({ ...x, [k]: v }))}>{l}</button>)}</div></div>
-          ))}
-        </div>
+      <section className="mascara-hero">
+        <Cara zonas={[['lashes', C.brow, 0.95], ['under', '#ffffff', 0.8]]} className="fc" />
+        <div><span className="kicker">Diagnóstico</span><h2 className="it" style={{ fontSize: 30, margin: '4px 0 0' }}>¿Por qué se te corre a la ojera?</h2></div>
       </section>
-      <section className="card">
-        <h3>Tu diagnóstico</h3>
+      <div className="stack" style={{ marginTop: 18 }}>
+        {P.map(([k, t, ops], n) => (
+          <div key={k} className="pregunta"><span className="paso-num pequeno">{n + 1}</span><div><b>{t}</b><div className="row" style={{ marginTop: 8 }}>{ops.map(([v, l]) => <button key={v} className="chip" aria-pressed={r[k] === v} onClick={() => setR((x) => ({ ...x, [k]: v }))}>{l}</button>)}</div></div></div>
+        ))}
+      </div>
+      <section className={'diagnostico' + (listo ? ' listo' : '')}>
+        <span className="kicker">Tu diagnóstico</span>
         {listo ? diag.map((d) => <p key={d}>{d}</p>) : <p className="small">Responde a las tres preguntas.</p>}
       </section>
-      <section>
-        <h2>Si al final compras otra</h2>
-        <div className="stack">
-          <div className="card"><span className="tag ok">La que más lo soluciona</span><h3 style={{ marginTop: 6 }}>Máscara tubing</h3><p>Forma tubitos alrededor de cada pestaña: no se emborrona con grasa ni lágrimas y se quita con agua templada. Ejemplo conocido: Clinique Lash Power.</p></div>
-          <div className="card"><span className="tag info">Alternativa económica</span><h3 style={{ marginTop: 6 }}>Máscara waterproof</h3><p>Cualquier waterproof aguanta mucho más que una normal. Necesitarás desmaquillante bifásico.</p></div>
-        </div>
-        <p className="tip" style={{ marginTop: 12 }}>Truco con tu Bad Gal Bounce: úsala de base y pon la waterproof o tubing solo en las puntas. Volumen y aguante.</p>
-        <div style={{ maxWidth: 160, marginTop: 12 }}><Cara zonas={[['lashes', C.brow, 0.95], ['under', C.white, 0.8]]} /></div>
-      </section>
+      <div className="sec"><div><span className="kicker">Si al final compras otra</span><h2>Las que no se corren</h2></div></div>
+      <ol className="indice">
+        <li><b>Máscara tubing</b><span className="small">Forma tubitos alrededor de cada pestaña: no se emborrona con grasa ni lágrimas. Ejemplo: Clinique Lash Power.</span></li>
+        <li><b>Máscara waterproof</b><span className="small">Aguanta mucho más que una normal. Necesitarás desmaquillante bifásico.</span></li>
+        <li><b>Truco con tu Bad Gal Bounce</b><span className="small">Úsala de base y pon la waterproof o tubing solo en las puntas.</span></li>
+      </ol>
     </>
   );
 }

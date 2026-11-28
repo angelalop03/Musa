@@ -35,11 +35,11 @@ PWA hecha con React + Vite + TypeScript. Todo se guarda en el móvil (IndexedDB)
 
 | Sección | Qué hace |
 |---|---|
-| **Hoy** | Look del día con tu armario, labial del día y accesos rápidos |
+| **Hoy** | Portada de revista: tu color y tu labial del día, reglas de oro e índice |
 | **De compras** (icono de cámara) | Foto de una prenda → semáforo de color al instante, sin IA. Referencia o enlace → la asesora la busca en internet y te da el veredicto |
 | **Armario** | Prendas con semáforo, filtros y detección de color desde la foto |
-| **Probador** | Tu foto con la prenda recoloreada y comparación A/B (la foto no sale del móvil) |
-| **Maquillaje** | 4 rutinas (diaria, sofisticada, noche y tu rutina de siempre) con casillas y temporizador, neceser con dibujos y diagnóstico de la máscara |
+| **Probador** | Avatar 3D con tus rasgos (escote, manga, tejido, metal) o tu foto recoloreada, con A/B |
+| **Maquillaje** | «Maquíllate conmigo»: tu cara 3D se maquilla paso a paso (4 rutinas); tocador para probarte tus productos; diagnóstico de la máscara |
 | **Asesora** | Chat con IA gratuita (Gemini), limitado a estilo y a 20 consultas al día |
 | Perfil, Paleta, Diario, Deseos, Pelo | Desde la pantalla Hoy |
 
