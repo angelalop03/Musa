@@ -34,6 +34,7 @@ export default function DeCompras() {
   const cerca = cercaDeLaCara(tipo);
   const v = useMemo(() => (hexValido(hex) ? veredicto(hex, paleta.colores, { cercaCara: cerca }) : null), [hex, cerca]);
   const tieneColor = modo !== 'ref' || hexValido(hex);
+  const listoParaVer = modo === 'foto' ? !!foto : modo === 'ref' ? !!(ref.trim() || captura || hexValido(hex)) : hexValido(hex);
 
   const nuevaFoto = async (f: File) => { setFoto(await reducirFoto(f, 900, 0.82)); setIa(null); };
 
@@ -58,20 +59,21 @@ export default function DeCompras() {
 
   return (
     <div>
-      <Cabecera volver titulo="De compras" lede="Hazle una foto a la prenda, o escribe su referencia o enlace, y te digo cómo te quedaría según tu colorimetría." />
+      <Cabecera volver titulo="De compras" lede="Te digo si una prenda te favorece según tu colorimetría antes de pasar por caja." />
 
-      <div className="seg" role="group" aria-label="Cómo quieres analizarla" style={{ marginTop: 16 }}>
-        <button aria-pressed={modo === 'foto'} onClick={() => cambiarModo('foto')}>Foto</button>
-        <button aria-pressed={modo === 'ref'} onClick={() => cambiarModo('ref')}>Referencia o enlace</button>
-        <button aria-pressed={modo === 'color'} onClick={() => cambiarModo('color')}>Color a mano</button>
+      <div className="pason hecho"><i>1</i><b>¿Qué es?</b></div>
+      <div className="chips">
+        {TIPOS_PRENDA.map((t) => <button key={t.id} className="chip" aria-pressed={tipo === t.id} onClick={() => setTipo(t.id)}>{t.nombre}</button>)}
       </div>
 
-      <section className="stack" style={{ marginTop: 16 }}>
-        <div className="field"><span>¿Qué es?</span>
-          <div className="chips">
-            {TIPOS_PRENDA.map((t) => <button key={t.id} className="chip" aria-pressed={tipo === t.id} onClick={() => setTipo(t.id)}>{t.nombre}</button>)}
-          </div>
-        </div>
+      <div className={'pason' + (listoParaVer ? ' hecho' : '')}><i>2</i><b>La prenda</b></div>
+      <div className="seg full" role="group" aria-label="Cómo quieres analizarla">
+        <button aria-pressed={modo === 'foto'} onClick={() => cambiarModo('foto')}>Foto</button>
+        <button aria-pressed={modo === 'ref'} onClick={() => cambiarModo('ref')}>Web o ref.</button>
+        <button aria-pressed={modo === 'color'} onClick={() => cambiarModo('color')}>Color</button>
+      </div>
+
+      <section className="stack" style={{ marginTop: 12 }}>
 
         {modo === 'foto' && (!foto
           ? <SubirFoto onFoto={nuevaFoto} sub="Con luz natural si puedes: las luces de tienda calientan los colores." />
@@ -106,6 +108,8 @@ export default function DeCompras() {
           </div>
         )}
 
+        {listoParaVer && <div className="pason"><i>3</i><b>Veredicto</b></div>}
+
         {(modo !== 'foto' || foto) && v && <Veredicto hex={hex} v={v} extra={!cerca && <p className="small">Como es un {TIPOS_PRENDA.find((t) => t.id === tipo)?.nombre.toLowerCase()}, va lejos de la cara: el color importa menos.</p>} />}
 
         {(modo !== 'foto' || foto) && (
@@ -128,9 +132,9 @@ export default function DeCompras() {
         {(modo !== 'foto' || foto) && (
           <div className="stack">
             <label className="field"><span>Nombre (opcional)</span><input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Body escote en V caqui" /></label>
-            <div className="row">
-              <button className="btn" onClick={aDeseos}>Guardar en deseos</button>
-              <button className="btn ghost" onClick={aArmario}>Me la llevo: al armario</button>
+            <div className="grid2">
+              <button className="btn ghost" onClick={aDeseos}><Icono n="corazon" size={18} /> A deseos</button>
+              <button className="btn" onClick={aArmario}>Me la llevo</button>
             </div>
           </div>
         )}

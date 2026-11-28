@@ -13,8 +13,8 @@ export default function Maquillaje() {
   const [vista, setVista] = useGuardado<Vista>('maq-vista', 'rutinas');
   return (
     <div>
-      <Cabecera titulo="Maquillaje" lede="Tus rutinas paso a paso con tus productos, tu neceser y el arreglo para la máscara que se corre." />
-      <div className="seg" style={{ marginTop: 14 }}>
+      <Cabecera titulo="Maquillaje" lede="Tus rutinas paso a paso, tu neceser y el arreglo para la máscara." />
+      <div className="seg full" style={{ marginTop: 14 }}>
         <button aria-pressed={vista === 'rutinas'} onClick={() => setVista('rutinas')}>Rutinas</button>
         <button aria-pressed={vista === 'neceser'} onClick={() => setVista('neceser')}>Neceser</button>
         <button aria-pressed={vista === 'mascara'} onClick={() => setVista('mascara')}>Máscara</button>
@@ -57,8 +57,8 @@ function Rutinas() {
       <div className="chips" style={{ marginTop: 12 }}>
         {RUTINAS.map((x) => <button key={x.id} className="chip" aria-pressed={x.id === r.id} onClick={() => setRid(x.id)}>{x.corto}</button>)}
       </div>
-      <section className="card" style={{ display: 'grid', gridTemplateColumns: '110px minmax(0,1fr)', gap: 14, alignItems: 'center' }}>
-        <Cara zonas={caraFinal} />
+      <section className="rutina-hero">
+        <Cara zonas={caraFinal} className="fc" />
         <div>
           <span className="kicker">{r.momento}</span>
           <h2 style={{ margin: '2px 0 4px' }}>{r.nombre}</h2>
@@ -81,7 +81,10 @@ function Rutinas() {
           <article key={r.id + i} className={'paso' + (hecho ? ' hecho' : '')}>
             <Cara zonas={p.z} className="fc" />
             <div className="cuerpo">
-              <div className="sh"><span className="num">{i + 1}</span><h3>{p.t}</h3></div>
+              <div className="sh">
+                <button className="num btnnum" aria-label={hecho ? `Paso ${i + 1} hecho: desmarcar` : `Marcar el paso ${i + 1} como hecho`} onClick={() => { navigator.vibrate?.(10); setHechos((h) => (hecho ? h.filter((x) => x !== i) : [...h, i])); }}>{hecho ? '✓' : i + 1}</button>
+                <h3>{p.t}</h3><span className="small">{p.min}′</span>
+              </div>
               <div className="prods">
                 {p.p.map((pid) => {
                   if (pid.startsWith('~')) return <span key={pid} className="prod" style={{ paddingLeft: 10 }}>{pid.slice(1)}</span>;

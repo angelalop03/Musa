@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useArmario, useDeseos, type Deseo } from '../lib/stores';
 import { id } from '../lib/db';
-import { Cabecera, Hoja, toast } from '../components/comun';
+import { Cabecera, Hoja, toast, Vacio } from '../components/comun';
 import { Icono } from '../components/Iconos';
 import { Texto } from '../components/Texto';
 
@@ -41,7 +41,7 @@ export default function Deseos() {
         <a className="btn ghost" href="#/compras?modo=ref">Referencia o enlace</a>
       </div>
       <section className="stack">
-        {pendientes.length === 0 && <div className="vacio">Tu lista está vacía.</div>}
+        {pendientes.length === 0 && <Vacio>Tu lista está vacía. Cuando veas algo en una tienda, analízalo en «De compras» y guárdalo aquí.</Vacio>}
         {pendientes.map((d) => <Tarjeta key={d.id} d={d} />)}
       </section>
       {comprados.length > 0 && <section className="stack"><h2>Ya comprado</h2>{comprados.map((d) => <Tarjeta key={d.id} d={d} />)}</section>}

@@ -63,6 +63,7 @@ export function Hoja({ abierta, onCerrar, titulo, children }: { abierta: boolean
   return (
     <dialog ref={ref} className="hoja" onClose={onCerrar} onClick={(e) => { if (e.target === ref.current) onCerrar(); }}>
       <div className="in">
+        <div className="asa" aria-hidden="true" />
         <div className="row" style={{ marginBottom: 12 }}>
           <h2 style={{ flex: 1, margin: 0 }}>{titulo}</h2>
           <button className="iconbtn" onClick={onCerrar} aria-label="Cerrar"><Icono n="cerrar" /></button>
@@ -92,6 +93,18 @@ export function SubirFoto({ onFoto, texto = 'Hacer o subir una foto', sub }: { o
       {sub && <span className="small">{sub}</span>}
       <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFoto(f); e.target.value = ''; }} />
     </label>
+  );
+}
+
+// Estado vacío con una percha dibujada
+export function Vacio({ children }: { children: ReactNode }) {
+  return (
+    <div className="vacio">
+      <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M40 22a5 5 0 1 1 5 5c-2.5.7-5 2.4-5 5" /><path d="M40 32L10 54c-2 1.5-1 3.5 1.5 3.5h57c2.5 0 3.5-2 1.5-3.5z" /><path d="M24 64h32" opacity=".4" />
+      </svg>
+      <div>{children}</div>
+    </div>
   );
 }
 

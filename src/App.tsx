@@ -31,6 +31,9 @@ function useTema() {
   const [tema, setTema] = useState<string | null>(() => { try { return localStorage.getItem('musa-tema'); } catch { return null; } });
   const oscuroSistema = matchMedia('(prefers-color-scheme: dark)').matches;
   const oscuro = tema ? tema === 'dark' : oscuroSistema;
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#121014' : '#ffffff');
+  }, [oscuro]);
   const cambiar = () => {
     const nuevo = oscuro ? 'light' : 'dark';
     document.documentElement.dataset.theme = nuevo;
@@ -40,10 +43,27 @@ function useTema() {
   return { oscuro, cambiar };
 }
 
+// Muestra el título de la página en la cabecera cuando su h1 sale de la pantalla
+function useTituloAlBajar(clave: string) {
+  const [titulo, setTitulo] = useState('');
+  const [bajado, setBajado] = useState(false);
+  useEffect(() => {
+    setBajado(false);
+    const h1 = document.querySelector('main h1');
+    setTitulo((h1 as HTMLElement | null)?.dataset.corto ?? h1?.textContent ?? '');
+    if (!h1) return;
+    const io = new IntersectionObserver(([e]) => setBajado(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-64px 0px 0px 0px' });
+    io.observe(h1);
+    return () => io.disconnect();
+  }, [clave]);
+  return { titulo, bajado };
+}
+
 export default function App() {
   const [hash, setHash] = useState(location.hash);
   const r = ruta();
   const { oscuro, cambiar } = useTema();
+  const { titulo, bajado } = useTituloAlBajar(hash);
   useEffect(() => {
     const f = () => { setHash(location.hash); window.scrollTo(0, 0); };
     addEventListener('hashchange', f);
@@ -55,18 +75,19 @@ export default function App() {
   return (
     <>
       <div className="app">
-        <div className="top">
-          <a className="marca" href="#/hoy">Musa</a>
+        <header className={'top' + (bajado ? ' scrolled' : '')}>
+          <a className="marca" href="#/hoy" aria-label="Musa, ir a Hoy">Musa</a>
+          <span className="titulo" aria-hidden="true">{titulo}</span>
           <span className="sp" />
-          <a className="iconbtn" href="#/compras" aria-label="De compras: analizar una prenda"><Icono n="camara" /></a>
+          {r !== 'compras' && <a className="iconbtn" href="#/compras" aria-label="De compras: analizar una prenda"><Icono n="camara" /></a>}
           <button className="iconbtn" onClick={cambiar} aria-label={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}><Icono n={oscuro ? 'sol' : 'luna'} /></button>
-        </div>
+        </header>
         <main><Pagina key={hash} /></main>
       </div>
       <nav className="nav" aria-label="Secciones">
         <ul>
           {TABS.map((t) => (
-            <li key={t.id}><a href={'#/' + t.id} aria-current={activa === t.id ? 'page' : undefined}><Icono n={t.ic} />{t.txt}</a></li>
+            <li key={t.id}><a href={'#/' + t.id} aria-current={activa === t.id ? 'page' : undefined}><span className="ic"><Icono n={t.ic} /></span>{t.txt}</a></li>
           ))}
         </ul>
       </nav>

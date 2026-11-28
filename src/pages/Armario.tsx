@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { TIPOS_PRENDA, joyas, paleta, cercaDeLaCara, nombreTipo, type Prenda } from '../data';
-import { veredicto, hexValido, NIVEL_A_VEREDICTO, tinta } from '../lib/color';
+import { veredicto, hexValido, NIVEL_A_VEREDICTO, esClaro } from '../lib/color';
+import { siluetaSVG } from '../components/Siluetas';
 import { reducirFoto } from '../lib/img';
 import { id } from '../lib/db';
 import { useArmario } from '../lib/stores';
@@ -27,7 +28,13 @@ export default function Armario() {
 
   return (
     <div>
-      <Cabecera titulo="Armario" lede="Tus prendas con su semáforo: verde te favorece, ámbar al límite, rojo mejor lejos de la cara." />
+      <Cabecera titulo="Armario" lede="Tus prendas con su semáforo de color." />
+      <div className="resumen" aria-label="Resumen del semáforo">
+        <span><b style={{ color: 'var(--ink)' }}>{armario.filter((p) => p.estado === 'tengo').length}</b> prendas</span>
+        <span><i className="sema ok" />{armario.filter((p) => p.veredicto === 'ok').length} te favorecen</span>
+        <span><i className="sema limite" />{armario.filter((p) => p.veredicto === 'limite').length} al límite</span>
+        <span><i className="sema evitar" />{armario.filter((p) => p.veredicto === 'evitar').length} lejos de la cara</span>
+      </div>
       <div className="chips" style={{ marginTop: 14 }}>
         <button className="chip" aria-pressed={tipo === 'todo'} onClick={() => setTipo('todo')}>Todo</button>
         {tiposUsados.map((t) => <button key={t.id} className="chip" aria-pressed={tipo === t.id} onClick={() => setTipo(t.id)}>{t.nombre}</button>)}
@@ -43,8 +50,8 @@ export default function Armario() {
         </button>
         {lista.map((p) => (
           <button key={p.id} className="prenda" onClick={() => setSel(p)}>
-            <div className="foto" style={{ background: p.hex ?? 'repeating-linear-gradient(45deg,#ddd,#ddd 8px,#eee 8px,#eee 16px)', color: p.hex ? tinta(p.hex) : '#555' }}>
-              {p.foto ? <img src={p.foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span className="small" style={{ color: 'inherit', opacity: .8 }}>{p.hex ?? 'Color por confirmar'}</span>}
+            <div className="foto" style={{ ['--tinte' as string]: p.hex ? `color-mix(in srgb, ${p.hex} ${esClaro(p.hex) ? 30 : 14}%, var(--paper))` : undefined }}>
+              {p.foto ? <img src={p.foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: siluetaSVG(p.tipo, p.hex, p.id) }} />}
               <span className={'sema ' + p.veredicto} title={VER[p.veredicto]} />
             </div>
             <div className="txt"><b>{p.nombre}</b><span className="small">{nombreTipo(p.tipo)}{p.estado !== 'tengo' ? ' · ' + ESTADOS.find((e) => e[0] === p.estado)![1] : ''}</span></div>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { RUTINAS } from '../data/rutinas';
 import { useArmario, useDiario, type EntradaDiario } from '../lib/stores';
 import { hoyISO, id } from '../lib/db';
-import { Cabecera, Hoja, toast } from '../components/comun';
+import { Cabecera, Hoja, toast, Vacio } from '../components/comun';
 import { Icono } from '../components/Iconos';
 
 function Estrellas({ v, onChange }: { v: number; onChange?: (n: number) => void }) {
@@ -47,7 +47,7 @@ export default function Diario() {
       )}
 
       <section className="stack">
-        {diario.length === 0 && <div className="vacio">Aún no hay entradas. Toca «Me lo pongo» en un look de Hoy o apunta uno aquí.</div>}
+        {diario.length === 0 && <Vacio>Aún no hay entradas. Toca «Me lo pongo» en un look de Hoy o apunta uno aquí.</Vacio>}
         {diario.map((e) => (
           <button key={e.id} className="card" style={{ textAlign: 'left', width: '100%', cursor: 'pointer' }} onClick={() => setSel(e)}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
