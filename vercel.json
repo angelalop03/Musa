@@ -1,0 +1,6 @@
+{
+  "framework": "vite",
+  "functions": {
+    "api/asesora.js": { "includeFiles": "{data,prompts}/**" }
+  }
+}

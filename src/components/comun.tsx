@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { Veredicto as V } from '../lib/color';
+import { tinta } from '../lib/color';
+import { Icono } from './Iconos';
+
+export function Semaforo({ nivel }: { nivel: V['nivel'] }) {
+  return (
+    <div className="semaforo" aria-hidden="true">
+      <i className={'rojo' + (nivel === 'rojo' ? ' on' : '')} />
+      <i className={'ambar' + (nivel === 'ambar' ? ' on' : '')} />
+      <i className={'verde' + (nivel === 'verde' ? ' on' : '')} />
+    </div>
+  );
+}
+
+export const CLASE_NIVEL = { verde: 'ok', ambar: 'mid', rojo: 'no' } as const;
+
+export function Veredicto({ hex, v, extra }: { hex: string; v: V; extra?: ReactNode }) {
+  return (
+    <div className="stack">
+      <div className="veredicto" role="status">
+        <span className="big" style={{ background: hex }} />
+        <div style={{ flex: 1 }}>
+          <span className={'tag ' + CLASE_NIVEL[v.nivel]}>{v.titulo}</span>
+          <p style={{ margin: '6px 0 0' }}>{v.motivo}</p>
+          <p className="small" style={{ margin: '4px 0 0' }}>Color detectado {hex.toUpperCase()}</p>
+        </div>
+        <Semaforo nivel={v.nivel} />
+      </div>
+      {v.nivel !== 'verde' && (
+        <div>
+          <p className="small" style={{ margin: '0 0 6px' }}>Mejor en estos tonos de tu paleta:</p>
+          <div className="row">
+            {v.alternativas.map((a) => (
+              <span key={a.hex} className="chip" style={{ cursor: 'default' }}>
+                <i className="dot" style={{ background: a.hex }} />{a.nombre}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      {extra}
+    </div>
+  );
+}
+
+export function Muestra({ hex, nombre, sub, pressed, bad, onClick }: { hex: string; nombre: string; sub?: string; pressed?: boolean; bad?: boolean; onClick?: () => void }) {
+  return (
+    <button className={'sw' + (bad ? ' bad' : '')} style={{ background: hex, color: tinta(hex) }} aria-pressed={pressed} onClick={onClick}>
+      <b>{nombre}</b>{sub && <span>{sub}</span>}
+    </button>
+  );
+}
+
+export function Hoja({ abierta, onCerrar, titulo, children }: { abierta: boolean; onCerrar: () => void; titulo: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (abierta && !d.open) d.showModal();
+    if (!abierta && d.open) d.close();
+  }, [abierta]);
+  return (
+    <dialog ref={ref} className="hoja" onClose={onCerrar} onClick={(e) => { if (e.target === ref.current) onCerrar(); }}>
+      <div className="in">
+        <div className="row" style={{ marginBottom: 12 }}>
+          <h2 style={{ flex: 1, margin: 0 }}>{titulo}</h2>
+          <button className="iconbtn" onClick={onCerrar} aria-label="Cerrar"><Icono n="cerrar" /></button>
+        </div>
+        {abierta && children}
+      </div>
+    </dialog>
+  );
+}
+
+let mostrarToast: (t: string) => void = () => {};
+export const toast = (t: string) => mostrarToast(t);
+export function Toasts() {
+  const [t, setT] = useState<string | null>(null);
+  useEffect(() => {
+    let h: number;
+    mostrarToast = (x) => { setT(x); clearTimeout(h); h = window.setTimeout(() => setT(null), 2200); };
+  }, []);
+  return t ? <div className="toast" role="status">{t}</div> : null;
+}
+
+export function SubirFoto({ onFoto, texto = 'Hacer o subir una foto', sub }: { onFoto: (f: File) => void; texto?: string; sub?: string }) {
+  return (
+    <label className="subir">
+      <Icono n="camara" size={32} />
+      <b style={{ color: 'var(--ink)' }}>{texto}</b>
+      {sub && <span className="small">{sub}</span>}
+      <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFoto(f); e.target.value = ''; }} />
+    </label>
+  );
+}
+
+export function Cargando() {
+  return <span className="cargando" aria-label="Cargando"><i /><i /><i /></span>;
+}
+
+export function Cabecera({ titulo, lede, volver }: { titulo: string; lede?: ReactNode; volver?: boolean }) {
+  return (
+    <header style={{ marginTop: 4 }}>
+      {volver && <a href="#/hoy" className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, textDecoration: 'none', marginBottom: 6 }}><Icono n="atras" size={16} /> Hoy</a>}
+      <h1>{titulo}</h1>
+      {lede && <p className="lede">{lede}</p>}
+    </header>
+  );
+}

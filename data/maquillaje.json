@@ -1,0 +1,653 @@
+{
+  "nota": "Tonos deducidos de fotos; revisar los marcados como revisar. Actualizado con el tutorial antiguo de Ángela (PDF): el bote Revolution es un iluminador en bálsamo y el polvo para sellar es Huda Easy Bake",
+  "productos": [
+    {
+      "id": "wnw-primer",
+      "marca": "Wet n Wild",
+      "nombre": "Megalast eyeshadow primer",
+      "tipo": "prebase-ojos",
+      "hex": "#efe6dc",
+      "uso": "Párpado + muy fino bajo las pestañas inferiores",
+      "valoracion": "si"
+    },
+    {
+      "id": "w7-london",
+      "marca": "W7",
+      "nombre": "Eyes of London",
+      "tipo": "paleta-sombras",
+      "uso": "Marrones mates y bronces satinados; evitar cobres y naranjas",
+      "valoracion": "moderacion"
+    },
+    {
+      "id": "catrice-tiny",
+      "marca": "Catrice",
+      "nombre": "Tiny Treasures",
+      "tipo": "paleta-sombras",
+      "hex": "#b46a78",
+      "uso": "Rosa en el párpado, ciruela en la V exterior",
+      "valoracion": "si"
+    },
+    {
+      "id": "catrice-kohl",
+      "marca": "Catrice",
+      "nombre": "Kohl Kajal waterproof burdeos",
+      "tipo": "lapiz-ojos",
+      "hex": "#6A1B2E",
+      "uso": "Línea inferior, sellar con sombra",
+      "valoracion": "si"
+    },
+    {
+      "id": "nyx-liner",
+      "marca": "NYX",
+      "nombre": "Perfilador de labios",
+      "tipo": "perfilador",
+      "hex": "#7a3f3c",
+      "uso": "Perfilar difuminando hacia dentro",
+      "valoracion": "si"
+    },
+    {
+      "id": "catrice-plumping",
+      "marca": "Catrice",
+      "nombre": "Plumping lip liner",
+      "tipo": "perfilador",
+      "hex": "#8a4a42",
+      "uso": "Perfilar",
+      "valoracion": "si"
+    },
+    {
+      "id": "clinique-eb",
+      "marca": "Clinique",
+      "nombre": "Even Better Clinical",
+      "tipo": "base",
+      "hex": "#C89F80",
+      "uso": "Capa fina",
+      "valoracion": "revisar"
+    },
+    {
+      "id": "maybelline-eraser",
+      "marca": "Maybelline",
+      "nombre": "Instant Eraser 08",
+      "tipo": "corrector",
+      "hex": "#d9b28c",
+      "uso": "Lagrimal y sombra exterior de la ojera; sellar enseguida",
+      "valoracion": "revisar"
+    },
+    {
+      "id": "lagirl-conceal",
+      "marca": "L.A. Girl",
+      "nombre": "HD Pro Conceal",
+      "tipo": "corrector",
+      "hex": "#cfa07c",
+      "uso": "Rojeces",
+      "valoracion": "si"
+    },
+    {
+      "id": "rev-cream-bronzer",
+      "marca": "Revolution",
+      "nombre": "Cream Bronzer",
+      "tipo": "bronceador-crema",
+      "hex": "#9a6a4f",
+      "uso": "Bajo el pómulo, sienes, mandíbula",
+      "valoracion": "moderacion"
+    },
+    {
+      "id": "rev-pot",
+      "marca": "Revolution",
+      "nombre": "Bote tapa oro rosa (iluminador en bálsamo, tipo Balm Glow)",
+      "tipo": "iluminador-crema",
+      "uso": "Lo alto del pómulo hacia la sien (paso 15 de tu tutorial antiguo). No sirve para sellar",
+      "valoracion": "si",
+      "hex": "#D9A58F"
+    },
+    {
+      "id": "highlighter-champ",
+      "marca": "?",
+      "nombre": "Iluminador champán (bote pequeño)",
+      "tipo": "iluminador",
+      "hex": "#EAD8C0",
+      "uso": "Pómulo, nariz, arco de Cupido, lagrimal",
+      "valoracion": "si"
+    },
+    {
+      "id": "benefit-hoola",
+      "marca": "Benefit",
+      "nombre": "Hoola",
+      "tipo": "bronceador-polvo",
+      "hex": "#8a5a43",
+      "uso": "Fijar el bronceado; sombra de transición",
+      "valoracion": "si"
+    },
+    {
+      "id": "3ina-688",
+      "marca": "3INA",
+      "nombre": "The No-Rules Powder 688",
+      "tipo": "polvo-bronce",
+      "uso": "Verano",
+      "valoracion": "moderacion"
+    },
+    {
+      "id": "deliplus-sol",
+      "marca": "Deliplus",
+      "nombre": "Polvo Oscuro Sol",
+      "tipo": "polvo-bronce",
+      "uso": "Velo ligero o escote; verano",
+      "valoracion": "moderacion"
+    },
+    {
+      "id": "rare-blush",
+      "marca": "Rare Beauty",
+      "nombre": "Colorete líquido rosa",
+      "tipo": "colorete",
+      "hex": "#d97d84",
+      "uso": "Encima del bronceado",
+      "valoracion": "si"
+    },
+    {
+      "id": "3ina-362",
+      "marca": "3INA",
+      "nombre": "The No-Rules Stick 362",
+      "tipo": "colorete-barra",
+      "hex": "#a8504f",
+      "uso": "Colorete o labio",
+      "valoracion": "si"
+    },
+    {
+      "id": "catrice-blushin",
+      "marca": "Catrice",
+      "nombre": "Blushin' Charm",
+      "tipo": "colorete-barra",
+      "hex": "#9b4a3a",
+      "uso": "Verano con bronceado",
+      "valoracion": "moderacion"
+    },
+    {
+      "id": "benefit-badgal",
+      "marca": "Benefit",
+      "nombre": "BADgal Bounce",
+      "tipo": "mascara",
+      "uso": "Solo pestañas superiores",
+      "valoracion": "revisar"
+    },
+    {
+      "id": "fenty-gloss",
+      "marca": "Fenty Beauty",
+      "nombre": "Gloss Bomb (baya)",
+      "tipo": "gloss",
+      "hex": "#8E2E4A",
+      "uso": "Labio del look",
+      "valoracion": "si"
+    },
+    {
+      "id": "kiko-gloss",
+      "marca": "Kiko",
+      "nombre": "Gloss rosa malva",
+      "tipo": "gloss",
+      "hex": "#c07a8a",
+      "uso": "Día",
+      "valoracion": "si"
+    },
+    {
+      "id": "toofaced-li",
+      "marca": "Too Faced",
+      "nombre": "Lip Injection",
+      "tipo": "gloss",
+      "hex": "#e8c3c8",
+      "uso": "Brillo en el centro del labio",
+      "valoracion": "si"
+    },
+    {
+      "id": "ud-allnighter",
+      "marca": "Urban Decay",
+      "nombre": "All Nighter",
+      "tipo": "fijador",
+      "uso": "Al final, en X y T",
+      "valoracion": "si"
+    },
+    {
+      "id": "lrp-toleriane",
+      "marca": "La Roche-Posay",
+      "nombre": "Toleriane Sensitive Fluide",
+      "tipo": "hidratante",
+      "hex": "#f4f6f8",
+      "uso": "Hidratante ligera antes del maquillaje",
+      "valoracion": "revisar",
+      "nota": "Del tutorial antiguo: confirma si lo sigues teniendo"
+    },
+    {
+      "id": "lrp-yeux",
+      "marca": "La Roche-Posay",
+      "nombre": "Toleriane Dermallergo Yeux",
+      "tipo": "contorno-ojos",
+      "hex": "#f4f6f8",
+      "uso": "Contorno de ojos: muy poca cantidad para que la máscara no resbale",
+      "valoracion": "revisar",
+      "nota": "Del tutorial antiguo"
+    },
+    {
+      "id": "huda-precorrector",
+      "marca": "Huda Beauty",
+      "nombre": "Precorrector melocotón (líquido)",
+      "tipo": "precorrector",
+      "hex": "#E9B49A",
+      "uso": "A toquecitos con el dedo solo en la zona azulada de la ojera",
+      "valoracion": "revisar",
+      "nota": "Del tutorial antiguo. El melocotón neutraliza el azul de la ojera en piel oliva"
+    },
+    {
+      "id": "mufe-hd",
+      "marca": "Make Up For Ever",
+      "nombre": "HD Skin corrector 2.5 (N)",
+      "tipo": "corrector",
+      "hex": "#D6AE8E",
+      "uso": "Triángulo pequeño bajo el ojo, a toquecitos y sin subir hasta los pliegues",
+      "valoracion": "revisar",
+      "nota": "Del tutorial antiguo; tono neutro, buena elección"
+    },
+    {
+      "id": "ct-bronzer",
+      "marca": "Charlotte Tilbury",
+      "nombre": "Bronceador en crema (estuche dorado)",
+      "tipo": "bronceador-crema",
+      "hex": "#7E5240",
+      "uso": "Bajo el hueso del pómulo hasta el final del ojo, contorno de la frente y puente de la nariz",
+      "valoracion": "revisar",
+      "nota": "Del tutorial antiguo"
+    },
+    {
+      "id": "huda-easybake",
+      "marca": "Huda Beauty",
+      "nombre": "Easy Bake (polvo suelto)",
+      "tipo": "polvos",
+      "hex": "#EBD3BC",
+      "uso": "Sellar ojera, zona T, aletas de la nariz y barbilla. Comprobar que el corrector no se cuartea",
+      "valoracion": "si",
+      "nota": "Es tu polvo para sellar: resuelve el problema de la máscara"
+    },
+    {
+      "id": "kiko-stick-oro",
+      "marca": "Kiko",
+      "nombre": "Long Lasting Eyeshadow Stick dorado",
+      "tipo": "sombra-barra",
+      "hex": "#C9A35B",
+      "uso": "Punto de luz en el lagrimal",
+      "valoracion": "moderacion",
+      "nota": "Si lo ves muy amarillo, mejor el iluminador champán en el lagrimal"
+    },
+    {
+      "id": "3ina-658",
+      "marca": "3INA",
+      "nombre": "The No-Rules Powder 658",
+      "tipo": "polvo-bronce",
+      "hex": "#B07250",
+      "uso": "Bajo el pómulo, encima del bronceador en crema",
+      "valoracion": "moderacion",
+      "nota": "En tu tutorial aparece el 658; en el inventario, el 688. Comprueba cuál tienes"
+    },
+    {
+      "id": "brocha-129",
+      "marca": "—",
+      "nombre": "Brocha 129 (difuminar)",
+      "tipo": "brocha",
+      "uso": "Difuminar la sombra del pliegue hacia arriba y afuera",
+      "valoracion": "si"
+    }
+  ],
+  "rutinas": [
+    {
+      "id": "soft-bronze-glam",
+      "nombre": "Soft bronze glam (bronce rosado)",
+      "minutos": 38,
+      "pasos": [
+        {
+          "orden": 1,
+          "titulo": "Prepara la piel",
+          "productos": [],
+          "zonas": [
+            "cara"
+          ]
+        },
+        {
+          "orden": 2,
+          "titulo": "Prebase de ojos (y debajo)",
+          "productos": [
+            "wnw-primer"
+          ],
+          "zonas": [
+            "parpado",
+            "linea-inferior"
+          ]
+        },
+        {
+          "orden": 3,
+          "titulo": "Transición y bronce",
+          "productos": [
+            "benefit-hoola",
+            "w7-london",
+            "catrice-tiny"
+          ],
+          "zonas": [
+            "pliegue",
+            "parpado"
+          ]
+        },
+        {
+          "orden": 4,
+          "titulo": "Ciruela y kohl burdeos",
+          "productos": [
+            "catrice-tiny",
+            "catrice-kohl"
+          ],
+          "zonas": [
+            "v-exterior",
+            "linea-inferior"
+          ]
+        },
+        {
+          "orden": 5,
+          "titulo": "Limpiar y base",
+          "productos": [
+            "clinique-eb"
+          ],
+          "zonas": [
+            "cara"
+          ]
+        },
+        {
+          "orden": 6,
+          "titulo": "Corrector fino",
+          "productos": [
+            "maybelline-eraser",
+            "lagirl-conceal"
+          ],
+          "zonas": [
+            "ojera",
+            "nariz"
+          ]
+        },
+        {
+          "orden": 7,
+          "titulo": "Bronceado en crema",
+          "productos": [
+            "rev-cream-bronzer"
+          ],
+          "zonas": [
+            "pomulo-hueco",
+            "sienes",
+            "mandibula"
+          ]
+        },
+        {
+          "orden": 8,
+          "titulo": "Colorete rosa",
+          "productos": [
+            "rare-blush",
+            "3ina-362"
+          ],
+          "zonas": [
+            "mejillas"
+          ]
+        },
+        {
+          "orden": 9,
+          "titulo": "Sellar con polvo",
+          "productos": [
+            "huda-easybake"
+          ],
+          "zonas": [
+            "ojera",
+            "zona-t"
+          ]
+        },
+        {
+          "orden": 10,
+          "titulo": "Bronceado en polvo",
+          "productos": [
+            "benefit-hoola",
+            "deliplus-sol"
+          ],
+          "zonas": [
+            "pomulo-hueco",
+            "sienes"
+          ]
+        },
+        {
+          "orden": 11,
+          "titulo": "Máscara sin manchas",
+          "productos": [
+            "benefit-badgal"
+          ],
+          "zonas": [
+            "pestanas-superiores"
+          ]
+        },
+        {
+          "orden": 12,
+          "titulo": "Cejas, luz y labios",
+          "productos": [
+            "highlighter-champ",
+            "nyx-liner",
+            "fenty-gloss",
+            "toofaced-li",
+            "rev-pot"
+          ],
+          "zonas": [
+            "cejas",
+            "puntos-luz",
+            "labios"
+          ]
+        },
+        {
+          "orden": 13,
+          "titulo": "Fijar",
+          "productos": [
+            "ud-allnighter"
+          ],
+          "zonas": [
+            "cara"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rutina-de-siempre",
+      "nombre": "Mi rutina de siempre (tutorial antiguo)",
+      "minutos": 30,
+      "pasos": [
+        {
+          "orden": 1,
+          "titulo": "Hidratante y contorno",
+          "productos": [
+            "lrp-toleriane",
+            "lrp-yeux"
+          ],
+          "zonas": [
+            "cara"
+          ]
+        },
+        {
+          "orden": 2,
+          "titulo": "Precorrector",
+          "productos": [
+            "huda-precorrector"
+          ],
+          "zonas": [
+            "ojera"
+          ]
+        },
+        {
+          "orden": 3,
+          "titulo": "Corrector en triángulo",
+          "productos": [
+            "maybelline-eraser",
+            "mufe-hd"
+          ],
+          "zonas": [
+            "ojera"
+          ]
+        },
+        {
+          "orden": 4,
+          "titulo": "Base desde las mejillas",
+          "productos": [
+            "clinique-eb"
+          ],
+          "zonas": [
+            "cara"
+          ]
+        },
+        {
+          "orden": 5,
+          "titulo": "Bronceador en crema",
+          "productos": [
+            "ct-bronzer",
+            "rev-cream-bronzer"
+          ],
+          "zonas": [
+            "pomulo-hueco",
+            "sienes",
+            "nariz"
+          ]
+        },
+        {
+          "orden": 6,
+          "titulo": "Colorete por encima del hueso",
+          "productos": [
+            "rare-blush"
+          ],
+          "zonas": [
+            "mejillas"
+          ]
+        },
+        {
+          "orden": 7,
+          "titulo": "Spray fijador (1.ª capa)",
+          "productos": [
+            "ud-allnighter"
+          ],
+          "zonas": [
+            "cara"
+          ]
+        },
+        {
+          "orden": 8,
+          "titulo": "Polvos mate",
+          "productos": [
+            "huda-easybake"
+          ],
+          "zonas": [
+            "ojera",
+            "zona-t"
+          ]
+        },
+        {
+          "orden": 9,
+          "titulo": "Prebase de ojos",
+          "productos": [
+            "wnw-primer"
+          ],
+          "zonas": [
+            "parpado"
+          ]
+        },
+        {
+          "orden": 10,
+          "titulo": "Kohl alrededor del ojo",
+          "productos": [
+            "catrice-kohl"
+          ],
+          "zonas": [
+            "linea-inferior"
+          ]
+        },
+        {
+          "orden": 11,
+          "titulo": "Sombra beige en el párpado",
+          "productos": [
+            "benefit-hoola"
+          ],
+          "zonas": [
+            "parpado"
+          ]
+        },
+        {
+          "orden": 12,
+          "titulo": "Difuminar con la brocha 129",
+          "productos": [
+            "benefit-hoola",
+            "brocha-129"
+          ],
+          "zonas": [
+            "pliegue"
+          ]
+        },
+        {
+          "orden": 13,
+          "titulo": "Luz en el lagrimal",
+          "productos": [
+            "kiko-stick-oro"
+          ],
+          "zonas": [
+            "lagrimal"
+          ]
+        },
+        {
+          "orden": 14,
+          "titulo": "Bronceador en polvo",
+          "productos": [
+            "3ina-658"
+          ],
+          "zonas": [
+            "pomulo-hueco"
+          ]
+        },
+        {
+          "orden": 15,
+          "titulo": "Iluminador en bálsamo",
+          "productos": [
+            "rev-pot"
+          ],
+          "zonas": [
+            "puntos-luz"
+          ]
+        },
+        {
+          "orden": 16,
+          "titulo": "Máscara",
+          "productos": [
+            "benefit-badgal"
+          ],
+          "zonas": [
+            "pestanas-superiores"
+          ]
+        },
+        {
+          "orden": 17,
+          "titulo": "Labios: color y brillo",
+          "productos": [
+            "nyx-liner",
+            "fenty-gloss",
+            "toofaced-li"
+          ],
+          "zonas": [
+            "labios"
+          ]
+        },
+        {
+          "orden": 18,
+          "titulo": "Spray fijador final",
+          "productos": [
+            "ud-allnighter"
+          ],
+          "zonas": [
+            "cara"
+          ]
+        }
+      ]
+    }
+  ],
+  "compras_recomendadas": [
+    "Gel de cejas transparente",
+    "Máscara tubing o waterproof (solo si los trucos no bastan)",
+    "Sombra taupe fría"
+  ]
+}

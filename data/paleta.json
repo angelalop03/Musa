@@ -1,0 +1,263 @@
+{
+  "version": 2,
+  "colores": [
+    {
+      "nombre": "Negro",
+      "hex": "#111111",
+      "categoria": "neutro",
+      "cercaCara": true,
+      "porque": "Continúa el contraste de pelo y cejas",
+      "combina": "Blanco óptico, vino, oro pulido"
+    },
+    {
+      "nombre": "Blanco óptico",
+      "hex": "#FFFFFF",
+      "categoria": "neutro",
+      "cercaCara": true,
+      "porque": "Contraste limpio con la piel oliva",
+      "combina": "Marino, negro, burdeos"
+    },
+    {
+      "nombre": "Marino profundo",
+      "hex": "#1C2541",
+      "categoria": "neutro",
+      "cercaCara": true,
+      "porque": "Más amable que el negro; azul sin saturación",
+      "combina": "Blanco, azul hielo, burdeos"
+    },
+    {
+      "nombre": "Gris marengo",
+      "hex": "#4A4D55",
+      "categoria": "neutro",
+      "cercaCara": true,
+      "porque": "Neutro frío y oscuro",
+      "combina": "Frambuesa, vino, azul hielo"
+    },
+    {
+      "nombre": "Espresso",
+      "hex": "#3A2622",
+      "categoria": "neutro",
+      "cercaCara": true,
+      "porque": "Marrón oscuro cercano a su pelo",
+      "combina": "Blanco óptico, vino, petróleo oscuro"
+    },
+    {
+      "nombre": "Taupe frío",
+      "hex": "#8B7F7A",
+      "categoria": "neutro",
+      "cercaCara": false,
+      "porque": "Neutro claro seguro en lugar de beige",
+      "combina": "Negro, marino, ciruela"
+    },
+    {
+      "nombre": "Burdeos vino",
+      "hex": "#6D1A36",
+      "categoria": "especial",
+      "cercaCara": true,
+      "porque": "Su mejor color: profundo y casi complementario de sus ojos",
+      "combina": "Negro, gris marengo, oro"
+    },
+    {
+      "nombre": "Ciruela",
+      "hex": "#5B2A4A",
+      "categoria": "elegante",
+      "cercaCara": true,
+      "porque": "Hace que los ojos parezcan más azules",
+      "combina": "Gris marengo, taupe frío"
+    },
+    {
+      "nombre": "Granate",
+      "hex": "#7A1F2B",
+      "categoria": "sensual",
+      "cercaCara": true,
+      "porque": "Rojo oscuro nítido",
+      "combina": "Negro, gris marengo"
+    },
+    {
+      "nombre": "Rojo vino",
+      "hex": "#8E1B2C",
+      "categoria": "sensual",
+      "cercaCara": true,
+      "porque": "Rojo profundo sin naranja",
+      "combina": "Negro, labio a juego"
+    },
+    {
+      "nombre": "Frambuesa profunda",
+      "hex": "#A8325A",
+      "categoria": "romantico",
+      "cercaCara": true,
+      "porque": "Rosa con cuerpo que da rubor sin competir",
+      "combina": "Marino, gris marengo, blanco"
+    },
+    {
+      "nombre": "Rosa antiguo frío",
+      "hex": "#B5677D",
+      "categoria": "romantico",
+      "cercaCara": true,
+      "porque": "Romántico y profundo, no pastel",
+      "combina": "Espresso, gris, plata"
+    },
+    {
+      "nombre": "Verde botella",
+      "hex": "#0B4D3C",
+      "categoria": "elegante",
+      "cercaCara": true,
+      "porque": "Verde profundo que no compite con el ojo",
+      "combina": "Negro, blanco, oro"
+    },
+    {
+      "nombre": "Petróleo oscuro",
+      "hex": "#0E4F55",
+      "categoria": "top",
+      "cercaCara": true,
+      "porque": "Eco apagado del halo verde agua",
+      "combina": "Marino, blanco, espresso"
+    },
+    {
+      "nombre": "Azul hielo",
+      "hex": "#CFE6EE",
+      "categoria": "top",
+      "cercaCara": true,
+      "porque": "Claro y frío, refleja el iris sin competir",
+      "combina": "Marino, gris marengo, vaquero oscuro"
+    },
+    {
+      "nombre": "Salvia grisáceo",
+      "hex": "#7E8B6A",
+      "categoria": "top",
+      "cercaCara": true,
+      "porque": "Comprobado por Ángela: funciona con maquillaje rosado",
+      "combina": "Negro, blanco óptico, plata, labio frambuesa"
+    },
+    {
+      "nombre": "Chocolate frío",
+      "hex": "#4B302B",
+      "categoria": "elegante",
+      "cercaCara": true,
+      "porque": "Profundo y suave, armoniza con el pelo",
+      "combina": "Blanco, rosa antiguo, oro"
+    },
+    {
+      "nombre": "Esmeralda",
+      "hex": "#00845C",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Demasiado saturado: le roba protagonismo a los ojos (comprobado)",
+      "combina": "Mejor en bolso o zapato"
+    },
+    {
+      "nombre": "Azul zafiro",
+      "hex": "#0F52BA",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Compite con el azul del iris (comprobado)",
+      "combina": "Lejos de la cara"
+    },
+    {
+      "nombre": "Cobalto",
+      "hex": "#1F4FB5",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Compite con el azul del iris (comprobado)",
+      "combina": "Lejos de la cara"
+    },
+    {
+      "nombre": "Mostaza",
+      "hex": "#C9A227",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Amarillea la base oliva",
+      "combina": "Accesorio, lejos de la cara"
+    },
+    {
+      "nombre": "Naranja calabaza",
+      "hex": "#D2691E",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Demasiado cálido, resalta rojeces",
+      "combina": "—"
+    },
+    {
+      "nombre": "Camel claro",
+      "hex": "#C8A882",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Se funde con la piel bronceada",
+      "combina": "Abrigo con bufanda oscura"
+    },
+    {
+      "nombre": "Melocotón",
+      "hex": "#F4A582",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Pastel cálido y débil",
+      "combina": "—"
+    },
+    {
+      "nombre": "Malva grisáceo",
+      "hex": "#A89BA3",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Empolvado, la deja gris",
+      "combina": "—"
+    },
+    {
+      "nombre": "Crudo / marfil",
+      "hex": "#EFE6D2",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Amarillea frente al blanco óptico",
+      "combina": "—"
+    },
+    {
+      "nombre": "Coral / salmón",
+      "hex": "#F26B5B",
+      "categoria": "evitar",
+      "cercaCara": false,
+      "porque": "Calienta la cara y marca las rojeces; compáralo con la frambuesa",
+      "combina": "—"
+    }
+  ],
+  "metales": {
+    "ideal": "oro o plata pulidos y brillantes",
+    "evitar": "metales mates, envejecidos, bronce viejo"
+  },
+  "pelo": {
+    "si": [
+      [
+        "Castaño oscuro natural",
+        "#3A2A22"
+      ],
+      [
+        "Chocolate frío",
+        "#3B2620"
+      ],
+      [
+        "Espresso",
+        "#2C1E1A"
+      ],
+      [
+        "Cereza negra sutil",
+        "#3D1A22"
+      ]
+    ],
+    "no": [
+      [
+        "Caramelo / miel",
+        "#A8743F"
+      ],
+      [
+        "Cobrizo",
+        "#A0522D"
+      ],
+      [
+        "Rubio ceniza",
+        "#B8A88F"
+      ],
+      [
+        "Negro azulado plano",
+        "#0E0F1A"
+      ]
+    ]
+  }
+}

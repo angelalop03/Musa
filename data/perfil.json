@@ -1,0 +1,44 @@
+{
+  "nombre": "Ángela",
+  "version": 2,
+  "fecha": "2026-11-27",
+  "estacion": "Invierno Profundo (lado neutro)",
+  "secundaria": "Otoño Profundo",
+  "descartada": "Invierno Brillante (versión 1)",
+  "variables": {
+    "subtono": "neutro-oliva",
+    "temperatura": "neutra, ligeramente fría",
+    "contraste": "alto",
+    "profundidad": "media-oscura",
+    "saturacion": "media-alta, no eléctrica"
+  },
+  "rasgos": [
+    { "rasgo": "piel", "hex": "#CFA285", "nota": "beige oliva claro-medio, se broncea" },
+    { "rasgo": "rubor", "hex": "#C98A78", "nota": "rosado, no coral" },
+    { "rasgo": "ojos", "hex": "#8FA6AA", "nota": "gris azulado con halo verde agua" },
+    { "rasgo": "labios", "hex": "#C27A76", "nota": "rosa natural" },
+    { "rasgo": "cabello", "hex": "#3A2A22", "nota": "castaño oscuro nivel 3-4" },
+    { "rasgo": "cejas", "hex": "#1E1815", "nota": "casi negras, rasgo estrella" }
+  ],
+  "rostro": "ovalado alargado, mandíbula definida, nariz recta, pecas, cuello largo",
+  "reglas": [
+    "Cerca de la cara: colores profundos, neutros oscuros o blanco óptico; nada eléctrico ni lechoso",
+    "Que el ojo sea el protagonista: mejor vinos, ciruelas y marrones fríos que azules y verdes saturados",
+    "Azules y verdes en versión oscura o apagada (marino, verde botella, petróleo oscuro, salvia) o azul hielo",
+    "Evitar junto al rostro: mostaza, naranja, camel claro, melocotón, malva grisáceo, crudo, neones",
+    "Metal pulido y brillante, oro o plata; nada mate ni envejecido",
+    "Pelo: mantener el castaño oscuro natural; como mucho, brillo chocolate frío o cereza negra",
+    "Un único punto fuerte en el maquillaje"
+  ],
+  "comprobado_por_angela": [
+    "El body caqui salvia le sienta bien con maquillaje rosado y aros plateados",
+    "El esmeralda, el zafiro y el cobalto le quitan protagonismo a sus ojos"
+  ],
+  "visagismo": {
+    "escotes": ["V", "pico", "corazón", "cuadrado", "halter", "cruzado"],
+    "pendientes": "aros medianos o grandes, gotas con anchura a la altura de la mandíbula; evitar largos y finos",
+    "peinado": "volumen lateral, ondas grandes, flequillo cortina; evitar liso pegado con raya al medio",
+    "cejas": "no adelgazarlas; peinar y fijar"
+  },
+  "estilo_objetivo": "femenino, sexy, sofisticado y elegante: glamour mediterráneo nocturno"
+}

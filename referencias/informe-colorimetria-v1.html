@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colorimetría de Ángela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, elegante y sereno: un informe de asesora de imagen, sin ruido
+   IDEA la carta de draping de una colorista: telas de muestra colgadas junto a tus propios colores
+   PICTURE franja ancha de 10 telas verticales (tus mejores colores) sobre la tira de tus colores naturales
+   COLOUR blanco óptico / negro tinta, campo burdeos #6D1A36 como color dominante, acento zafiro
+   TYPE Bodoni Moda (moda editorial) + Inter
+   LAYOUT título arriba, telas a todo el ancho debajo; en móvil las telas pasan a 5×2 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121014);--ink:light-dark(#141216,#f3f1f4);--mute:light-dark(#5c5660,#b3abb6);--line:light-dark(#e6e2e8,#2d2830);--panel:light-dark(#f7f5f8,#1b181e);--wine:#6D1A36;--wineInk:light-dark(#6D1A36,#e58aa6)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:.4em}
+h3{font-size:21px;margin:1.4em 0 .5em}
+p{margin:.5em 0;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;color:var(--mute)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:999px}
+.nav a:hover,.nav a:focus-visible{background:var(--panel);outline:none}
+.drapes{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:28px}
+.drape{height:clamp(220px,34vw,380px);border-radius:3px 3px 0 0;position:relative;display:flex;align-items:flex-end;padding:10px 8px;color:#fff;font-size:13px;line-height:1.25;cursor:pointer;border:0;font-family:inherit;text-align:left;background-image:linear-gradient(100deg,rgba(255,255,255,.14),rgba(255,255,255,0) 30%,rgba(0,0,0,.14) 65%,rgba(255,255,255,.06));transform-origin:top;animation:sway 1.2s ease-out both}
+.drape.l{color:#141216;outline:1px solid #ddd8de;outline-offset:-1px}
+.drape b{display:block;font-weight:600}
+@keyframes sway{from{transform:scaleY(.6);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.drape{animation:none}}
+.natural{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:6px solid var(--ink)}
+.nat{padding:10px 8px 0;font-size:13px;color:var(--mute)}
+.nat i{display:block;height:34px;border-radius:2px;margin-bottom:6px}
+.nat b{display:block;color:var(--ink);font-weight:600}
+.verdict{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.wineband{background:var(--wine);color:#fff}
+.wineband .lede,.wineband p{color:#f3dbe3}
+.season{font-family:"Bodoni Moda",Georgia,serif;font-size:clamp(40px,6vw,72px);line-height:1;font-weight:700;margin:.15em 0}
+.meter{margin:14px 0}
+.meter div{display:flex;justify-content:space-between;font-size:14px}
+.meter span.t{display:block;height:8px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:4px}
+.meter span.t i{display:block;height:100%;background:#fff;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.scale{display:flex;gap:3px;margin-top:4px}
+.scale i{flex:1;height:8px;border-radius:2px;background:var(--line)}
+.scale i.on{background:var(--wineInk)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:14px;line-height:1.5}
+.card .sw{height:84px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;cursor:pointer;border:0;width:100%;font:600 13px Inter,sans-serif}
+.card .bd{padding:10px 12px 12px}
+.card .bd b{font-size:15px}
+.card .bd p{margin:.35em 0}
+.card .bd .c{color:var(--mute)}
+.avoid .sw{background-image:repeating-linear-gradient(135deg,transparent 0 10px,rgba(255,255,255,.18) 10px 12px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.box h3{margin-top:0}
+ul{padding-left:1.1em;margin:.5em 0}
+li{margin:.3em 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;white-space:nowrap;background:var(--bg)}
+.chip i{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.outfit{display:flex;height:56px;border-radius:4px;overflow:hidden;margin:8px 0 6px;box-shadow:inset 0 0 0 1px var(--line)}
+.outfit i{display:block}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.vs div{height:54px;border-radius:4px;display:flex;align-items:flex-end;padding:6px 8px;font-size:12px;font-weight:600}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--wineInk);padding-left:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.final{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.final .box{font-size:14px}
+.final .wide{grid-column:span 2}
+@media(max-width:900px){.three{grid-template-columns:1fr}.final{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.verdict,.two{grid-template-columns:1fr}.drapes{grid-template-columns:repeat(5,minmax(0,1fr))}.drape{height:170px}.natural{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.final{grid-template-columns:1fr}.final .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:0">
+<div class="wrap">
+<h1>Tu colorimetría: Invierno Brillante, con un pie en Invierno Profundo</h1>
+<p class="lede">Contraste alto entre cejas casi negras y ojos gris azulado muy claros, piel oliva clara-media y una nitidez que pide colores limpios, intensos y fríos o neutros. Estas son las telas que mejor te sientan; pulsa cualquiera para copiar su código HEX.</p>
+<div class="drapes" id="drapes"></div>
+<div class="natural" id="natural"></div>
+<p class="note" style="margin-top:14px">Tira inferior: tus colores naturales, estimados a partir de las fotos (aproximados; la luz y el bronceado los alteran).</p>
+</div>
+</header>
+
+<nav class="nav" aria-label="Secciones">
+<a href="#diagnostico">Diagnóstico</a><a href="#paleta">Paleta</a><a href="#ropa">Ropa</a><a href="#maquillaje">Maquillaje</a><a href="#cabello">Cabello</a><a href="#visagismo">Visagismo</a><a href="#estilo">Estilo</a><a href="#resumen">Resumen</a>
+</nav>
+
+<section class="band wineband" id="diagnostico">
+<div class="wrap verdict">
+<div>
+<p style="margin:0">Estación principal</p>
+<div class="season">Invierno Brillante</div>
+<p>Secundaria o limítrofe: <b>Invierno Profundo</b>. Opción remota: Otoño Profundo, solo si un draping en persona revelara un subtono claramente cálido.</p>
+<div class="meter"><div><span>Invierno Brillante</span><span>≈ 55 %</span></div><span class="t"><i style="width:55%"></i></span></div>
+<div class="meter"><div><span>Invierno Profundo</span><span>≈ 30 %</span></div><span class="t"><i style="width:30%"></i></span></div>
+<div class="meter"><div><span>Otoño Profundo</span><span>≈ 15 %</span></div><span class="t"><i style="width:15%"></i></span></div>
+<p style="font-size:14px">Los porcentajes expresan mi grado de confianza, no una medida. Un diagnóstico fotográfico nunca es definitivo.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Qué he tenido en cuenta en tus 5 fotos</h3>
+<ul>
+<li><b>Fotos 1 y 5 (flash, interior cálido):</b> el flash aplana y amarillea la piel; útiles para ver el contraste cabello–ojos, no el subtono.</li>
+<li><b>Foto 2 (sol de tarde):</b> luz muy dorada; la piel parece más cálida de lo que es.</li>
+<li><b>Foto 3 (luz de día, top blanco):</b> la más fiable. Piel beige con base oliva-grisácea, rojeces rosadas (no coral) en nariz y mejillas, ojos gris azulado nítidos.</li>
+<li><b>Foto 4:</b> parece llevar un filtro cálido; la uso solo para forma del rostro y cabello.</li>
+<li>Llevas bronceado en casi todas. Eso cambia el <b>tono superficial</b> (más dorado), pero no el <b>subtono</b>.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Las seis variables, una a una</h2>
+<table class="stack">
+<thead><tr><th style="width:18%">Variable</th><th style="width:22%">Resultado</th><th>Por qué</th></tr></thead>
+<tbody id="vars"></tbody>
+</table>
+<div class="two" style="margin-top:28px">
+<div>
+<h3>Por qué Invierno Brillante y no otra</h3>
+<ul>
+<li><b>La firma de tu rostro es el contraste ojo claro / ceja oscura.</b> Es el rasgo clásico del Invierno Brillante: unos ojos claros y luminosos encajados en un marco muy oscuro.</li>
+<li><b>Tus ojos son nítidos, no empolvados.</b> El iris tiene un halo más oscuro en el borde y destaca sobre el blanco del ojo. Los ojos de Verano o de Otoño Suave son más difusos.</li>
+<li><b>El burdeos de las fotos 1 y 5</b> te ilumina a pesar del flash, y los blancos ópticos de las fotos 3 y 4 no te apagan. Ambas cosas apuntan a Invierno.</li>
+<li><b>Por qué no Profundo como principal:</b> el Invierno Profundo suele tener ojos oscuros. Los tuyos aclaran mucho el conjunto y piden más brillo que profundidad.</li>
+<li><b>Por qué no Otoño:</b> no veo dorado ni melocotón en la piel con luz neutra, y tus ojos son fríos. Lo dorado que se ve viene del sol y de la luz de tarde.</li>
+<li><b>Por qué no Verano ni Primavera:</b> tu contraste es demasiado alto para los tonos suaves del Verano, y no tienes la ligereza cálida de la Primavera.</li>
+</ul>
+</div>
+<div>
+<h3>Qué te apaga, te cansa o marca imperfecciones</h3>
+<div class="vs"><div style="background:#A89BA3;color:#141216">Malva grisáceo</div><div style="background:#C9A227;color:#141216">Mostaza</div><div style="background:#7A7448;color:#fff">Caqui oliva</div><div style="background:#F4A582;color:#141216">Melocotón</div></div>
+<ul>
+<li><b>Colores empolvados de intensidad media</b> (malva grisáceo, rosa palo, gris perla): tus cejas y tu pelo pesan más que la prenda, la cara queda «desconectada» y la piel oliva se ve gris.</li>
+<li><b>Tierras cálidos</b> (mostaza, caqui, camel, naranja): amarillean la base oliva, marcan ojeras y rojeces de la nariz y le quitan azul a los ojos.</li>
+<li><b>Pasteles lechosos</b> (amarillo mantequilla, melocotón): demasiado débiles para tu contraste; te hacen parecer pálida y cansada.</li>
+<li><b>Beige del mismo tono que tu piel</b> pegado al cuello: borra la línea entre la piel y la prenda.</li>
+</ul>
+<p class="note">Prueba para confirmarlo en casa: junto a una ventana, sin maquillaje y con el pelo recogido, sostén bajo la barbilla una tela fucsia y otra coral, una blanco óptico y otra crudo, y una esmeralda y otra caqui. Si ganan fucsia, blanco óptico y esmeralda (la piel se ve uniforme y los ojos brillan), el diagnóstico se confirma.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="paleta" style="background:var(--panel)">
+<div class="wrap">
+<h2>Tu paleta personalizada</h2>
+<p class="lede">Cada muestra indica por qué te favorece y cómo combinarla. Al pulsar el color se copia su código HEX.</p>
+<div id="palette"></div>
+</div>
+</section>
+
+<section class="band" id="ropa">
+<div class="wrap">
+<h2>Ropa y estilismo</h2>
+<div class="three">
+<div class="box"><h3>Para que brillen los ojos</h3>
+<div class="chips" id="eyesChips"></div>
+<p>Los azules verdosos repiten el halo verde agua de tu iris y lo hacen parecer más claro. Los tonos vino y ciruela son el contrapunto: al ser casi complementarios, intensifican el azul. Ponlos siempre cerca de la cara.</p></div>
+<div class="box"><h3>Para que la piel se vea luminosa</h3>
+<div class="chips" id="skinChips"></div>
+<p>Los rosas fríos y vivos le devuelven a la piel oliva el rubor que el sol y los colores amarillos le quitan. El blanco óptico, junto a la piel bronceada, crea un brillo muy limpio.</p></div>
+<div class="box"><h3>Metales</h3>
+<div class="vs"><div style="background:linear-gradient(135deg,#f6e7a6,#c9a43b 55%,#fff3c4);color:#141216">Oro pulido ✓</div><div style="background:linear-gradient(135deg,#f4f4f6,#a7abb4 55%,#ffffff);color:#141216">Plata pulida ✓</div><div style="background:linear-gradient(135deg,#f1c9b8,#b97a66);color:#141216">Oro rosa ~</div><div style="background:linear-gradient(135deg,#9c7a4b,#5d4a30);color:#fff">Oro viejo y bronce ✗</div></div>
+<p>Tu base oliva admite tanto oro como plata, y en tus fotos el oro amarillo funciona bien. <b>Lo decisivo es el acabado:</b> pulido, brillante y de líneas nítidas. El metal mate, envejecido o martilleado choca con tu nitidez. El oro rosa es correcto, pero tiende a apagarse sobre la piel oliva.</p></div>
+</div>
+
+<h3>Por prenda</h3>
+<table class="stack">
+<thead><tr><th style="width:16%">Prenda</th><th style="width:38%">Mejores colores</th><th>Notas</th></tr></thead>
+<tbody id="garments"></tbody>
+</table>
+
+<div class="two" style="margin-top:20px">
+<div>
+<h3>Combinaciones elegantes</h3>
+<div id="goodCombos"></div>
+</div>
+<div>
+<h3>Combinaciones a evitar</h3>
+<div id="badCombos"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="maquillaje" style="background:var(--panel)">
+<div class="wrap">
+<h2>Maquillaje</h2>
+<p class="lede">Regla general: un único punto fuerte cada vez (ojos o labios), en tonos fríos o neutros y limpios. Tus cejas ya aportan mucha intensidad, así que no hace falta cargar la mirada para tener presencia.</p>
+<table class="stack">
+<thead><tr><th style="width:15%">Producto</th><th style="width:40%">Tonos</th><th>Cómo y por qué</th></tr></thead>
+<tbody id="makeup"></tbody>
+</table>
+<h3>Tres niveles de intensidad</h3>
+<div class="three" id="looks"></div>
+</div>
+</section>
+
+<section class="band" id="cabello">
+<div class="wrap two">
+<div>
+<h2>Cabello</h2>
+<p>Tu color natural, un castaño oscuro de nivel 3–4 con reflejos chocolate neutros, <b>es el responsable de tu contraste</b>. Mi recomendación honesta es mantenerlo. Si quieres un cambio, que sea de brillo y matiz, no de claridad.</p>
+<ul>
+<li><b>Reflejos:</b> neutros o fríos. Con luz cálida ya aparecen destellos dorados naturales; no hace falta añadir más.</li>
+<li><b>Lo que sí te funcionaría:</b> un baño de brillo chocolate frío, o un matiz vino o cereza negra muy sutil que solo se note al sol y que conecta con tus labiales.</li>
+<li><b>Mechas, si las quieres:</b> babylights finas en castaño frío medio, solo alrededor de la cara y como máximo un nivel y medio más claras.</li>
+<li><b>Ojo con las puntas:</b> en algunas fotos se ven más claras y cálidas que la raíz, seguramente por el sol. Una matización fría las reunifica.</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:0">Sí</h3>
+<div class="chips" id="hairYes"></div>
+<h3>No</h3>
+<div class="chips" id="hairNo"></div>
+<p class="note">El rubio ceniza, el caramelo o el cobrizo reducirían tu contraste justo donde más lo necesitas, alrededor de la cara. Tus cejas casi negras quedarían desconectadas del pelo y el conjunto parecería teñido. El negro azulado intenso es posible, pero endurece las facciones sobre la piel oliva.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="visagismo" style="background:var(--panel)">
+<div class="wrap">
+<h2>Visagismo: cómo resaltar tus facciones</h2>
+<p class="lede">Rostro ovalado de tendencia alargada, con mandíbula definida y mentón suave. Cejas pobladas, rectas y con un arco leve (tu rasgo más característico). Ojos almendrados y claros, nariz recta de puente definido, labios medios con el arco de Cupido marcado, pecas y cuello largo.</p>
+<div class="three" id="visage"></div>
+</div>
+</section>
+
+<section class="band" id="estilo">
+<div class="wrap">
+<h2>Tu estilo: glamour mediterráneo nocturno</h2>
+<p class="lede">Femenino, sensual y sofisticado gracias al contraste y a líneas limpias, no a los volantes ni a los tonos suaves. Piensa en tejidos con brillo y caída (satén, seda, encaje, punto fino), siluetas ajustadas o fluidas, escotes en V y oro o plata pulidos. Funcionan los conjuntos monocromáticos en un color intenso, o un neutro oscuro con un único color joya.</p>
+<div class="three" id="outfits"></div>
+<div class="two" style="margin-top:24px">
+<div class="box"><h3>Elegancia y sofisticación</h3><div class="chips" id="eleg"></div><p>Marino, negro y gris marengo como base, con un único color joya. Los conjuntos monocromáticos estilizan y dan un aire caro.</p></div>
+<div class="box"><h3>Imagen más sensual</h3><div class="chips" id="sens"></div><p>Rojo azulado, vino y negro con transparencias o encaje, que ya te sienta muy bien en las fotos. Combínalo con escote en V, pelo con volumen y ondas, y labio intenso con la mirada limpia.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band wineband" id="resumen">
+<div class="wrap">
+<h2>Informe final</h2>
+<div class="final">
+<div class="box wide" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><h3>1 · Estación</h3><p style="font-size:20px;margin:0"><b>Invierno Brillante</b>, limítrofe con Invierno Profundo. Neutra-fría, contraste alto, profundidad media-oscura, saturación brillante.</p></div>
+<div class="box" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><h3>5 · Metal</h3><p>Oro amarillo o plata, siempre <b>pulidos y brillantes</b>. Evita los acabados mates o envejecidos.</p></div>
+<div class="box" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><h3>7 · Cabello</h3><p>Tu castaño oscuro natural, con brillo frío. Como mucho, un matiz chocolate o cereza negra.</p></div>
+<div class="box wide" style="background:#fff;color:#141216"><h3>2 · Tus 10 mejores colores</h3><div class="chips" id="top10"></div></div>
+<div class="box wide" style="background:#fff;color:#141216"><h3>3 · Tus 5 peores colores</h3><div class="chips" id="worst5"></div></div>
+<div class="box wide" style="background:#fff;color:#141216"><h3>4 · Neutros</h3><div class="chips" id="neutrals"></div></div>
+<div class="box wide" style="background:#fff;color:#141216"><h3>6 · Maquillaje</h3><div class="chips" id="mkSum"></div></div>
+<div class="box wide" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff;grid-column:1/-1"><h3>8 · Principales recomendaciones</h3>
+<ul>
+<li>Pon siempre un color intenso y limpio, o blanco óptico, junto a la cara. Los neutros cálidos y los tierras, de cintura para abajo o en accesorios.</li>
+<li>Usa el contraste a tu favor: oscuro + blanco óptico, o neutro oscuro + un color joya.</li>
+<li>No adelgaces las cejas: son tu sello. Péinalas y fíjalas.</li>
+<li>Un único punto fuerte en el maquillaje: labio vino o rojo azulado con la mirada limpia, o mirada ciruela con el labio rosado.</li>
+<li>Escotes en V o de corazón, volumen en los laterales del pelo y pendientes con anchura a la altura de la mandíbula.</li>
+<li>Confirma el diagnóstico con la prueba de telas a la luz de una ventana (sección Diagnóstico) antes de invertir en un cambio de pelo o de armario.</li>
+</ul></div>
+</div>
+</div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const light=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150};
+const chip=([n,h])=>`<span class="chip"><i style="background:${h}"></i>${n} <span style="opacity:.6">${h}</span></span>`;
+const chips=(id,arr)=>{$(id).innerHTML=arr.map(chip).join('')};
+
+const top10=[["Burdeos vino","#6D1A36"],["Esmeralda","#00845C"],["Azul zafiro","#0F52BA"],["Azul petróleo","#00727A"],["Rojo azulado","#B3001B"],["Fucsia","#C2185B"],["Ciruela","#5B2A4A"],["Blanco óptico","#FFFFFF"],["Marino profundo","#1C2541"],["Azul hielo","#CFE6EE"]];
+$('drapes').innerHTML=top10.map(([n,h],i)=>`<button class="drape${light(h)?' l':''}" style="background-color:${h};animation-delay:${i*60}ms" data-hex="${h}"><span><b>${n}</b>${h}</span></button>`).join('');
+
+const nat=[["Piel (bronceada)","#CFA285","Beige oliva claro-medio"],["Rubor natural","#C98A78","Rosado, no coral"],["Ojos","#8FA6AA","Gris azulado, halo verde agua"],["Labios","#C27A76","Rosa natural"],["Cabello","#3A2A22","Castaño oscuro, nivel 3–4"],["Cejas","#1E1815","Casi negras"]];
+$('natural').innerHTML=nat.map(([n,h,d])=>`<div class="nat"><i style="background:${h}"></i><b>${n}</b>${h} · ${d}</div>`).join('');
+
+const sc=n=>`<div class="scale">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+const vars=[
+["Subtono","Neutro-oliva, tendencia fría-neutra",2,"Con luz neutra (foto 3) la piel es beige con una base verdosa-grisácea, y las rojeces son rosadas, no coral. No veo el fondo melocotón ni dorado de un subtono cálido. Lo dorado de las demás fotos es el bronceado y la luz de tarde: eso es tono superficial."],
+["Temperatura","Neutra-fría",2,"Ojos fríos, cabello neutro, piel oliva neutra. El conjunto cae en el lado frío, pero sin extremos, y por eso toleras el oro."],
+["Contraste","Alto",5,"Cejas casi negras y cabello oscuro frente a ojos muy claros y piel clara-media. El contraste ceja–ojo es el más alto de tu rostro."],
+["Profundidad","Media-oscura",4,"El cabello y las cejas pesan mucho. Los ojos claros y la piel clara-media impiden que sea totalmente oscura."],
+["Saturación","Brillante y clara",4,"Iris nítido, con un anillo exterior más oscuro y un blanco del ojo limpio. Los colores grisáceos te apagan y los limpios te encienden."],
+["Estación","Invierno Brillante",4,"Alto contraste, frescor, nitidez y profundidad media-oscura. Secundaria: Invierno Profundo."]];
+$('vars').innerHTML=vars.map(([v,r,n,w])=>`<tr><td data-l="Variable"><b>${v}</b></td><td data-l="Resultado">${r}${sc(n)}</td><td data-l="Por qué">${w}</td></tr>`).join('');
+
+const pal=[
+["Neutros básicos","",[
+["Negro","#111111","Tu pelo y tus cejas ya son casi negros: el negro prolonga tu propio contraste en vez de competir con él.","Con blanco óptico, rojo azulado o un color joya. Con oro pulido."],
+["Blanco óptico","#FFFFFF","Junto a la piel oliva bronceada crea un contraste muy limpio, y el blanco del ojo parece más brillante.","Con marino, negro, burdeos o azul petróleo. Mejor que el crudo."],
+["Marino profundo","#1C2541","Una alternativa al negro más suave y más favorecedora para el día; hace eco del azul de tus ojos.","Con blanco óptico, azul hielo, fucsia o burdeos."],
+["Gris marengo","#4A4D55","Un neutro frío y oscuro que no endurece; perfecto para la oficina.","Con rosa frambuesa, azul hielo o esmeralda."],
+["Espresso","#3A2622","Un marrón muy oscuro que se acerca a tu color de pelo; es el único marrón que te funciona cerca de la cara.","Con blanco óptico, vino o azul petróleo. Evita mezclarlo con camel."],
+["Taupe frío","#8B7F7A","El neutro claro más seguro para ti si quieres huir del beige.","Con negro, marino o ciruela."]]],
+["Prendas superiores","Cerca de la cara, para el día",[
+["Azul petróleo","#00727A","Repite el halo verde agua de tus ojos y los aclara.","Con marino, blanco o gris marengo. Con oro."],
+["Azul hielo","#CFE6EE","Tu color claro: luminoso sin ser lechoso, y refleja el gris azulado del iris.","Con marino, gris marengo o vaqueros oscuros."],
+["Azul cobalto","#1F4FB5","Intenso y limpio; es tu azul brillante.","Con blanco o negro. Labio frambuesa."],
+["Rosa frambuesa","#D6336C","Devuelve a la piel oliva un rubor frío.","Con gris marengo, marino o blanco."],
+["Turquesa intenso","#1FA2A6","Para verano: con bronceado es espectacular.","Con blanco y oro."],
+["Verde esmeralda","#00845C","Frío y profundo; resalta lo verde de tus ojos.","Con negro, marino o blanco."]]],
+["Vestidos y ocasiones especiales","",[
+["Burdeos vino","#6D1A36","Ya lo llevas en las fotos 1 y 5 y es de los colores que mejor te sientan: profundo, frío y en el límite entre las dos estaciones de invierno.","Satén o encaje, oro pulido, labio a juego."],
+["Azul zafiro","#0F52BA","El color joya que más intensifica tus ojos claros.","Plata o oro pulido, labio nude rosado."],
+["Esmeralda","#00845C","Lujoso, y a la vez saca el verde de tus ojos.","Oro, labio vino o rojo azulado."],
+["Rojo azulado","#B3001B","El rojo clásico de Invierno: sin rastro de naranja.","Negro, labio rojo a juego y ojos limpios."],
+["Fucsia","#C2185B","Saturado y frío, y te llena de luz la cara.","Neutro oscuro o blanco. Mejor un vestido sencillo."]]],
+["Elegantes y sofisticados","",[
+["Ciruela","#5B2A4A","Una alternativa sofisticada al negro que hace que tus ojos parezcan más azules.","Con gris marengo o taupe frío."],
+["Verde botella","#0B4D3C","Profundo y discreto; muy elegante en abrigos.","Con negro, blanco óptico u oro."],
+["Azul tinta","#14213D","Tan serio como el negro, pero con más vida junto a tu piel.","Con todo tu neutro frío; plata."],
+["Granate","#7A1F2B","Un rojo oscuro y nítido para la noche.","Con negro o gris marengo."]]],
+["Femeninos y románticos","",[
+["Rosa peonía","#E36A93","El rosa que te favorece: vivo y frío, nunca empolvado.","Con blanco óptico o marino."],
+["Orquídea","#B565A7","Un lila con color de verdad; nada que ver con el lavanda grisáceo.","Con gris marengo, plata o burdeos."],
+["Rosa hielo","#F3D1DC","El pastel que sí te funciona, por ser claro y frío. Úsalo con contraste.","Siempre junto a algo oscuro: marino o negro."],
+["Azul hielo","#CFE6EE","Romántico y luminoso.","Con blanco y plata, o con rosa hielo."]]],
+["Sensuales y atrevidos","",[
+["Rojo carmín frío","#B3001B","El rojo más sensual para ti.","Total look o con negro. Labio a juego."],
+["Vino","#6D1A36","Oscuro y envolvente; es tu color de noche.","Encaje, transparencias, oro."],
+["Magenta","#C0157A","Atrevido sin perder la elegancia.","Con negro y oro. Labio nude."],
+["Negro","#111111","Con tu contraste nunca resulta plano.","Transparencias, satén, labio rojo azulado."]]],
+["A evitar cerca del rostro","De cintura para abajo o en accesorios no hay problema",[
+["Mostaza","#C9A227","Amarillea la base oliva y apaga el azul de los ojos.","Si te encanta: en bolso o zapatos."],
+["Naranja calabaza","#D2691E","Demasiado cálido; resalta las rojeces y la piel se ve cetrina.","Mejor evitarlo."],
+["Caqui oliva","#7A7448","Repite el tono verdoso de tu piel y te deja apagada.","En pantalón, con un top de color limpio."],
+["Camel claro","#C8A882","Casi del color de tu piel bronceada: se funde con ella.","En abrigo, con bufanda blanca o burdeos."],
+["Melocotón / salmón","#F4A582","Pastel cálido y lechoso, demasiado débil para tu contraste.","Sustitúyelo por rosa peonía."],
+["Malva grisáceo","#A89BA3","Tono empolvado de Verano que te deja gris y cansada.","Sustitúyelo por orquídea."]],1]];
+$('palette').innerHTML=pal.map(([t,sub,items,bad])=>`<h3>${t}${sub?` <span style="font:400 14px Inter,sans-serif;color:var(--mute)">· ${sub}</span>`:''}</h3><div class="cards${bad?' avoid':''}">${items.map(([n,h,w,c])=>`<div class="card"><button class="sw" style="background-color:${h};color:${light(h)?'#141216':'#fff'};${h=='#FFFFFF'?'box-shadow:inset 0 0 0 1px #ddd':''}" data-hex="${h}"><span>${n}</span><span>${h}</span></button><div class="bd"><p>${w}</p><p class="c"><b style="font-size:13px">${bad?'Alternativa':'Combina'}:</b> ${c}</p></div></div>`).join('')}</div>`).join('');
+
+chips('eyesChips',[["Azul petróleo","#00727A"],["Turquesa","#1FA2A6"],["Azul hielo","#CFE6EE"],["Vino","#6D1A36"],["Ciruela","#5B2A4A"]]);
+chips('skinChips',[["Blanco óptico","#FFFFFF"],["Rosa peonía","#E36A93"],["Fucsia","#C2185B"],["Rojo azulado","#B3001B"]]);
+
+const garm=[
+["Abrigos","Marino, negro, gris marengo, verde botella, burdeos y camel oscuro (solo con bufanda)","Un abrigo de color oscuro e intenso eleva cualquier look. Si quieres un camel, que sea oscuro y acompañado de bufanda blanca o burdeos."],
+["Jerséis","Burdeos, esmeralda, azul petróleo, cobalto, rosa frambuesa y gris marengo","Punto fino o canalé ajustado mejor que el punto grueso de color tierra."],
+["Blusas","Blanco óptico, azul hielo, rosa hielo, fucsia, zafiro y negro","Seda o satén: el brillo del tejido acompaña la nitidez de tus ojos."],
+["Vestidos","Vino, esmeralda, zafiro, rojo azulado, negro y fucsia","Un solo color intenso, sin estampado, o estampados de alto contraste (blanco y negro, lunares)."],
+["Bolsos y zapatos","Negro, burdeos, espresso, marino, charol y metálicos pulidos","El burdeos funciona como neutro de acento. En accesorios lejos de la cara puedes usar coñac o camel."],
+["Accesorios","Pañuelos en joya o blanco y negro, gafas de pasta negra, carey oscuro o burdeos","El pañuelo es la manera de llevar tus colores al cuello cuando el abrigo es neutro."]];
+$('garments').innerHTML=garm.map(([a,b,c])=>`<tr><td data-l="Prenda"><b>${a}</b></td><td data-l="Mejores colores">${b}</td><td data-l="Notas">${c}</td></tr>`).join('');
+
+const combo=(cols,t)=>`<div class="outfit">${cols.map(([h,f])=>`<i style="background:${h};flex:${f}"></i>`).join('')}</div><p style="margin:0 0 14px;font-size:14px">${t}</p>`;
+$('goodCombos').innerHTML=[
+[[["#1C2541",3],["#FFFFFF",2],["#C9A43B",.3]],"Marino + blanco óptico + oro: la combinación clásica del día."],
+[[["#6D1A36",3],["#4A4D55",2]],"Burdeos + gris marengo: elegancia invernal para la oficina."],
+[[["#111111",3],["#B3001B",1]],"Negro + rojo azulado (prenda o labio): sofisticación con fuerza."],
+[[["#00727A",2],["#1C2541",2],["#CFE6EE",1]],"Azul petróleo + marino + azul hielo: el monocromático azul que te ilumina los ojos."],
+[[["#5B2A4A",2],["#8B7F7A",2],["#F3D1DC",1]],"Ciruela + taupe frío + rosa hielo: romántica sin perder el contraste."]].map(([c,t])=>combo(c,t)).join('');
+$('badCombos').innerHTML=[
+[[["#C8A882",2],["#E8D9C0",2],["#C9A227",1]],"Camel + beige + mostaza: tonos de Otoño que se funden con tu piel y te apagan."],
+[[["#A89BA3",2],["#C9B8C0",2],["#B8BEC4",1]],"Todo empolvado (malva, rosa palo, gris perla): tu pelo y tus cejas se imponen y la ropa parece «sucia»."],
+[[["#111111",2],["#8B5A2B",2]],"Negro + marrón tostado medio: los dos compiten con tu pelo y el contraste se vuelve confuso."],
+[[["#7A7448",2],["#D2691E",1],["#C9A227",1]],"Caqui + naranja + mostaza: amarillean la piel oliva."]].map(([c,t])=>combo(c,t)).join('');
+
+const mk=[
+["Base","N / NO (neutro u oliva), clara-media",[["Neutro oliva","#C89F80"]],"Busca las referencias N, «neutral olive» u «olive». Las bases rosadas te dejan gris y las amarillo-anaranjadas, cetrina. Ten dos tonos, uno para invierno y otro para verano, porque te bronceas mucho. Pruébalas en la mandíbula, con luz de día."],
+["Colorete","Frambuesa transparente, rosa baya, rosa ciruela",[["Frambuesa","#C9506B"],["Baya","#B5476A"],["Rosa ciruela","#B76E79"]],"Repite tu rubor natural, que es rosado. Evita el coral y el melocotón. Aplícalo en los pómulos y difumínalo hacia la sien: así se compensa la longitud del rostro."],
+["Labios de diario","Rosa malva-baya, frambuesa transparente",[["Malva-baya","#B4646E"],["Frambuesa","#C2577A"],["Nude rosado","#C27A76"]],"Tu labio natural es rosado: realza, no tapes. Los nudes beige o caramelo te restan vida."],
+["Labios especiales","Rojo azulado, vino, fucsia",[["Rojo azulado","#B0102B"],["Vino","#6A1B2E"],["Fucsia","#C2185B"]],"Los labios intensos son tu mejor herramienta de sensualidad. Mate o satinado; perfila bien el arco de Cupido."],
+["Sombras","Taupe frío, ciruela, berenjena, carbón, champán",[["Taupe frío","#8C7B75"],["Ciruela","#5B2A4A"],["Berenjena","#4A2340"],["Carbón","#36363B"],["Champán","#E6D3BE"]],"El ciruela y el berenjena hacen que el gris azulado parezca más azul. El bronce rosado puede funcionar con moderación. Evita los marrones anaranjados y el verde caqui."],
+["Delineador","Espresso, negro, ciruela, marino",[["Espresso","#2C1E1A"],["Negro","#111111"],["Ciruela","#4A2340"],["Marino","#1C2541"]],"Delinea por dentro de la línea de las pestañas superiores (tightline) para enmarcar el iris claro. El marino en la línea inferior blanquea el ojo. Un kohl beige o nude en la línea de agua abre la mirada; el blanco es demasiado duro."],
+["Máscara","Negra (marrón-negra para el día)",[["Negro","#111111"]],"Tus pestañas son oscuras: alarga en lugar de engrosar, para no apagar el ojo claro."],
+["Iluminador y bronceador","Iluminador perla-champán; bronceador neutro mate",[["Perla champán","#EBDCCB"],["Bronceador neutro","#A27B62"]],"Evita los iluminadores dorados intensos o con brillo helado, y los bronceadores naranjas. Tu bronceado natural ya calienta la piel; el bronceador, solo en invierno y en poca cantidad."]];
+$('makeup').innerHTML=mk.map(([a,b,c,d])=>`<tr><td data-l="Producto"><b>${a}</b></td><td data-l="Tonos">${b}<div class="chips">${c.map(chip).join('')}</div></td><td data-l="Cómo y por qué">${d}</td></tr>`).join('');
+
+const looks=[
+["Natural (día, trabajo)",[["#C89F80",2],["#B76E79",1],["#8C7B75",1],["#B4646E",1]],"Base ligera neutra-oliva, colorete rosa ciruela, taupe frío difuminado, tightline espresso, máscara marrón-negra, cejas peinadas con gel transparente y labio malva-baya."],
+["Sofisticado (cena, evento)",[["#E6D3BE",1],["#5B2A4A",2],["#1C2541",1],["#6A1B2E",2]],"Párpado champán, ciruela en el pliegue, marino en la línea inferior exterior y labio vino satinado. Colorete muy sutil."],
+["Intenso (noche)",[["#36363B",2],["#4A2340",1],["#111111",1],["#B0102B",2]],"Ahumado en carbón y berenjena con negro en la línea de agua y labio nude rosado. O bien ojos limpios con delineado gráfico negro y rojo azulado mate. Nunca las dos cosas a la vez."]];
+$('looks').innerHTML=looks.map(([t,c,d])=>`<div class="box"><h3>${t}</h3>${combo(c,d)}</div>`).join('');
+
+chips('hairYes',[["Castaño oscuro natural","#3A2A22"],["Chocolate frío","#3B2620"],["Espresso","#2C1E1A"],["Cereza negra (sutil)","#3D1A22"],["Castaño frío medio (babylights)","#5A4236"]]);
+chips('hairNo',[["Caramelo / miel","#A8743F"],["Cobrizo","#A0522D"],["Rubio ceniza","#B8A88F"],["Negro azulado plano","#0E0F1A"]]);
+
+const vis=[
+["Escotes y cuellos",["<b>Sí:</b> V, pico profundo, corazón, cuadrado, halter y cruzado. Tu cuello largo y la zona del escote son un punto fuerte.","<b>Con cuidado:</b> cuello alto ajustado. Te queda bien gracias al cuello largo, pero resta sensualidad. Lleva el pelo suelto o elige pendientes grandes.","<b>Evita:</b> cuello caja alto con estampado recargado: compite con tus cejas."]],
+["Pendientes y accesorios",["<b>Sí:</b> aros medianos o grandes (como los de la foto 3), gotas con volumen y pendientes con anchura a la altura de la mandíbula. Dan amplitud a un rostro alargado.","<b>Evita:</b> pendientes muy largos y finos, que alargan aún más la cara.","Gargantillas finas y collares en Y que acompañen el escote en V. Metal pulido."]],
+["Peinados y volumen",["<b>Sí:</b> volumen en los laterales, a la altura de los pómulos. Tus ondas grandes de las fotos 4 y 5 son perfectas.","Flequillo cortina abierto: acorta visualmente la frente y enmarca cejas y ojos.","<b>Evita:</b> la raya al medio con el pelo totalmente liso y pegado (alarga mucho) y el volumen en la coronilla."]],
+["Maquillaje estratégico",["<b>Cejas:</b> no las adelgaces. Peina hacia arriba y fija; depila solo lo que quede fuera de la forma.","<b>Ojos:</b> tightline y algo de definición en la línea inferior para enmarcar el iris claro.","<b>Rostro:</b> colorete horizontal hacia la sien. Ilumina solo el centro del labio y lo alto del pómulo.","<b>Pecas:</b> deja que se vean. Una base ligera es más favorecedora que una cubriente."]],
+["Colores y contraste cerca del rostro",["Contraste alto pegado a la cara: blanco óptico, colores joya y oscuros nítidos.","Cuando lleves un neutro claro, añade un toque intenso cerca del rostro (pañuelo, pendiente, labio).","Los estampados, de contraste definido (blanco y negro, rayas marinas). Evita las acuarelas difusas."]],
+["Tu rasgo estrella",["La combinación de cejas oscuras y ojos claros. Todo lo que hagas (color de pelo, ropa, maquillaje) debe enmarcar esa zona, no competir con ella.","Por eso funcionan los labios intensos con la mirada limpia, y por eso el pelo debe seguir siendo oscuro."]]];
+$('visage').innerHTML=vis.map(([t,l])=>`<div class="box"><h3>${t}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const outs=[
+["Diario",[["#1C2541",3],["#CFE6EE",2],["#C9A43B",.3]],"Pantalón marino de pinza, camisa de seda azul hielo, mocasines negros, aros dorados y labio malva-baya."],
+["Diario 2",[["#2B3A55",3],["#D6336C",2],["#111111",1]],"Vaquero oscuro, jersey fino frambuesa, bolso negro, plata pulida y colorete baya."],
+["Oficina",[["#4A4D55",3],["#FFFFFF",2],["#6D1A36",1]],"Traje gris marengo, top blanco óptico, bolso burdeos y labio vino suave."],
+["Cena",[["#00845C",4],["#C9A43B",.4]],"Vestido de satén esmeralda, sandalia negra, gotas doradas y labio vino."],
+["Noche",[["#6D1A36",4],["#111111",1]],"Encaje o satén vino de pies a cabeza, sandalia negra y ahumado berenjena con labio nude."],
+["Evento",[["#B3001B",4],["#111111",1]],"Vestido rojo azulado de corte limpio, clutch negro, ojos limpios y labio rojo a juego."]];
+$('outfits').innerHTML=outs.map(([t,c,d])=>`<div class="box"><h3 style="margin-top:0">${t}</h3>${combo(c,d)}</div>`).join('');
+
+chips('eleg',[["Marino","#1C2541"],["Negro","#111111"],["Gris marengo","#4A4D55"],["Burdeos","#6D1A36"],["Verde botella","#0B4D3C"],["Blanco óptico","#FFFFFF"]]);
+chips('sens',[["Rojo carmín","#B3001B"],["Vino","#6D1A36"],["Negro","#111111"],["Magenta","#C0157A"],["Zafiro","#0F52BA"]]);
+chips('top10',top10);
+chips('worst5',[["Mostaza","#C9A227"],["Naranja calabaza","#D2691E"],["Caqui oliva","#7A7448"],["Camel claro","#C8A882"],["Malva grisáceo","#A89BA3"]]);
+chips('neutrals',[["Negro","#111111"],["Blanco óptico","#FFFFFF"],["Marino","#1C2541"],["Gris marengo","#4A4D55"],["Espresso","#3A2622"],["Taupe frío","#8B7F7A"]]);
+chips('mkSum',[["Base neutro-oliva","#C89F80"],["Colorete frambuesa","#C9506B"],["Labio malva-baya","#B4646E"],["Labio vino","#6A1B2E"],["Rojo azulado","#B0102B"],["Sombra ciruela","#5B2A4A"],["Delineador espresso","#2C1E1A"]]);
+
+const toast=$('toast');let tt;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hex]');if(!b)return;const h=b.dataset.hex;
+ const show=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1400)};
+ try{navigator.clipboard.writeText(h).then(()=>show(h+' copiado'),()=>show(h))}catch(err){show(h)}});
+}
+</script>
+</body>
+</html>

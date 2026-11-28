@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+.env
+.env.local
+.vercel
+# foto personal: nunca al repositorio
+referencias/probador-colores.html
+privado/
