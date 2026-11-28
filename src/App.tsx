@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icono, type NombreIcono } from './components/Iconos';
 import { Toasts } from './components/comun';
-import Hoy from './pages/Hoy';
+import Inicio from './pages/Inicio';
 import Armario from './pages/Armario';
 import Probador from './pages/Probador';
 import Maquillaje from './pages/Maquillaje';
@@ -22,7 +22,7 @@ const TABS: { id: string; txt: string; ic: NombreIcono }[] = [
   { id: 'asesora', txt: 'Asesora', ic: 'asesora' },
 ];
 const PAGINAS: Record<string, () => JSX.Element> = {
-  inicio: Hoy, armario: Armario, probador: Probador, maquillaje: Maquillaje, asesora: Asesora,
+  inicio: Inicio, armario: Armario, probador: Probador, maquillaje: Maquillaje, asesora: Asesora,
   compras: DeCompras, paleta: Paleta, perfil: Perfil, diario: Diario, deseos: Deseos, pelo: Pelo, olor: Olor,
 };
 
@@ -70,7 +70,7 @@ export default function App() {
     addEventListener('hashchange', f);
     return () => removeEventListener('hashchange', f);
   }, []);
-  const Pagina = PAGINAS[r] ?? Hoy;
+  const Pagina = PAGINAS[r] ?? Inicio;
   const activa = TABS.some((t) => t.id === r) ? r : 'inicio';
 
   return (

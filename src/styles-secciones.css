@@ -81,3 +81,5 @@ li.hecho b { text-decoration: line-through; text-decoration-color: color-mix(in 
 .hito b { margin-top: 2px; }
 
 @media (prefers-reduced-motion: reduce) { .nota, .punto .halo, .capas-olor > li { animation: none; } }
+
+.enlace { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; letter-spacing: inherit; text-transform: inherit; }

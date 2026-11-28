@@ -62,11 +62,3 @@ export const VALORACION: Record<Producto['valoracion'], { txt: string; cls: stri
   revisar: { txt: 'Revisar tono', cls: 'info' },
   no: { txt: 'No te favorece', cls: 'no' },
 };
-
-// Labiales del día: rotan con la fecha (todos de su inventario)
-export const LABIOS = [
-  { nombre: 'Baya jugosa', productos: 'Perfilador NYX + Fenty Gloss Bomb + toque de Lip Injection', hex: '#8E2E4A', cuando: 'Ojo suave con bronce y rosa' },
-  { nombre: 'Rosa malva de día', productos: 'Catrice Plumping liner + gloss Kiko rosa malva', hex: '#c07a8a', cuando: 'Ojo ciruela intenso o look de oficina' },
-  { nombre: 'Ladrillo rosado', productos: '3INA 362 a toquecitos + Lip Injection en el centro', hex: '#a8504f', cuando: 'Con bronceado, en tonos chocolate y salvia' },
-  { nombre: 'Natural con brillo', productos: 'Perfilador NYX difuminado + Too Faced Lip Injection', hex: '#C27A76', cuando: 'Cuando la ropa ya es el punto fuerte (burdeos, vino)' },
-];

@@ -1,5 +1,5 @@
 import { cuidado, paleta, perfil } from '../data';
-import { useGuardado, hoyISO } from '../lib/db';
+import { useGuardado } from '../lib/db';
 import { Cabecera } from '../components/comun';
 import { DibujoProducto } from '../components/Dibujos';
 import { tinta } from '../lib/color';
@@ -79,13 +79,10 @@ const ondasSVG = `<svg viewBox="0 0 360 160" preserveAspectRatio="none" aria-hid
 }).join('')}</svg>`;
 
 function Ondas() {
-  const [lavado, setLavado] = useGuardado<string>('pelo-lavado', '');
-  const [hechos, setHechos] = useGuardado<Record<string, number[]>>('pelo-hechos:' + hoyISO(), {});
+  const [hechos, setHechos] = useGuardado<Record<string, number[]>>('pelo-hechos', {});
   const productos = cuidado.pelo.productos;
-  const dias = lavado ? Math.round((+new Date(hoyISO()) - +new Date(lavado)) / 864e5) : null;
-  const toca: Momento[] = dias === null ? [] : dias === 0 ? ['lavado', 'noche'] : dias === 1 ? ['manana', 'noche'] : ['manana', 'dia2', 'noche'];
   const marcar = (m: Momento, i: number) => { navigator.vibrate?.(8); setHechos((h) => { const l = h[m] ?? []; return { ...h, [m]: l.includes(i) ? l.filter((x) => x !== i) : [...l, i] }; }); };
-  const fijarLavado = (d: number) => { const f = new Date(); f.setDate(f.getDate() - d); setLavado(`${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`); };
+  const reiniciar = (m: Momento) => setHechos((h) => ({ ...h, [m]: [] }));
 
   return (
     <>
@@ -98,21 +95,16 @@ function Ondas() {
         </div>
       </section>
 
-      <div className="sec"><div><span className="kicker">Plan de hoy</span><h2>¿Cuándo te lavaste el pelo?</h2></div></div>
-      <div className="row">
-        {[['Hoy', 0], ['Ayer', 1], ['Hace 2–3 días', 2]].map(([t, d]) => <button key={t} className="chip" aria-pressed={dias !== null && (d === 2 ? dias >= 2 : dias === d)} onClick={() => fijarLavado(d as number)}>{t}</button>)}
-      </div>
-      {dias !== null && <p className="small" style={{ marginTop: 8 }}>Hoy te toca: <b style={{ color: 'var(--ink)' }}>{toca.map((m) => MOMENTOS.find((x) => x.id === m)!.nombre.toLowerCase()).join(' y ')}</b>. Lo tienes marcado abajo.</p>}
-
       {MOMENTOS.map((m) => {
         const h = hechos[m.id] ?? [];
         return (
-          <section key={m.id} className={'momento' + (toca.includes(m.id) ? ' toca' : '')}>
+          <section key={m.id} className="momento">
             <header className="momento-cab">
-              <div><span className="kicker">{m.min}{toca.includes(m.id) ? ' · te toca hoy' : ''}</span><h2 className="it">{m.nombre}</h2></div>
+              <div><span className="kicker">{m.min}</span><h2 className="it">{m.nombre}</h2></div>
               <span className="progreso-anillo" style={{ ['--f' as string]: h.length / m.pasos.length }}><span>{h.length}/{m.pasos.length}</span></span>
             </header>
             <p className="small" style={{ marginTop: 0 }}>{m.intro}</p>
+            {h.length > 0 && <button className="btn ghost sm" onClick={() => reiniciar(m.id)}>Desmarcar todo</button>}
             <ol className="pasos-pelo">
               {m.pasos.map((p, i) => (
                 <li key={i} className={h.includes(i) ? 'hecho' : ''}>

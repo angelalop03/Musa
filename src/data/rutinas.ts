@@ -63,7 +63,7 @@ const diaria: Paso[] = [
 
 const noche: Paso[] = [
   { ...glam[0] }, { ...glam[1] },
-  { t: 'Ahumado ciruela', min: 8, z: [['crease', C.plum, 0.6], ['lids', C.mauve, 0.55], ['outerV', C.plum, 0.85]], p: ['catrice-tiny', 'benefit-hoola', 'brocha-129'], h: ['Hoola en el pliegue como transición.', 'Ciruela de Tiny Treasures en la mitad exterior del párpado y la V, difuminado con la 129.', 'Rosa con brillo en el centro del párpado, a toquecitos.'], tip: 'El ciruela es el color que más «enciende» tus ojos gris azulado. Hoy el punto fuerte son los ojos.' },
+  { t: 'Ahumado ciruela', min: 8, z: [['crease', C.plum, 0.6], ['lids', C.mauve, 0.55], ['outerV', C.plum, 0.85]], p: ['catrice-tiny', 'benefit-hoola', 'brocha-129'], h: ['Hoola en el pliegue como transición.', 'Ciruela de Tiny Treasures en la mitad exterior del párpado y la V, difuminado con la 129.', 'Rosa con brillo en el centro del párpado, a toquecitos.'], tip: 'El ciruela es el color que más «enciende» tus ojos gris azulado. En este look el punto fuerte son los ojos.' },
   { t: 'Kohl burdeos dentro y fuera', min: 3, z: [['upperLine', C.burg, 0.85], ['lower', C.burg, 0.9]], p: ['catrice-kohl', 'catrice-tiny'], h: ['Kohl en la línea inferior y en la raíz de las pestañas superiores.', 'Difumina y sella con ciruela.'] },
   { ...glam[4] }, { ...glam[5] }, { ...glam[6] }, { ...glam[7] }, { ...glam[8] },
   { t: 'Máscara en dos capas', min: 4, z: [['lashes', C.brow, 0.95]], p: ['benefit-badgal'], h: ['Dos capas solo en las pestañas superiores, en zigzag hacia fuera.'] },

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cuidado } from '../data';
-import { useGuardado, hoyISO } from '../lib/db';
+import { useGuardado } from '../lib/db';
 import { Cabecera } from '../components/comun';
 import { DibujoProducto } from '../components/Dibujos';
 
@@ -34,7 +34,7 @@ const TRUCOS = [
 
 export default function Olor() {
   const [punto, setPunto] = useState(PUNTOS[3]);
-  const [hechas, setHechas] = useGuardado<number[]>('olor-capas:' + hoyISO(), []);
+  const [hechas, setHechas] = useGuardado<number[]>('olor-capas', []);
   const marcar = (i: number) => { navigator.vibrate?.(8); setHechas((h) => (h.includes(i) ? h.filter((x) => x !== i) : [...h, i])); };
 
   return (
@@ -51,7 +51,7 @@ export default function Olor() {
         </div>
       </section>
 
-      <div className="sec"><div><span className="kicker">Hoy · {hechas.length} de {CAPAS.length}</span><h2>Tu ritual en capas</h2></div></div>
+      <div className="sec"><div><span className="kicker">{hechas.length} de {CAPAS.length}{hechas.length ? ' · ' : ''}{hechas.length > 0 && <button className="enlace" onClick={() => setHechas([])}>desmarcar</button>}</span><h2>Tu ritual en capas</h2></div></div>
       <ol className="capas-olor">
         {CAPAS.map((c, i) => (
           <li key={i} className={hechas.includes(i) ? 'hecho' : ''} style={{ ['--i' as string]: i }}>
