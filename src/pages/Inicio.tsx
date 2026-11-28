@@ -10,6 +10,7 @@ const INDICE: [string, string, string][] = [
   ['#/diario', 'Diario', 'Qué te pusiste y cómo te sentiste'],
   ['#/pelo', 'Pelo', 'Ondas tipo blowout que duran'],
   ['#/olor', 'Olor', 'Tu coco y cacao, en capas'],
+  ['#/avatar', 'Tu avatar', 'Tu cara en 3D, medida desde tu foto'],
   ['#/asesora', 'Asesora', 'Pregúntale lo que quieras'],
 ];
 

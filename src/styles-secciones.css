@@ -83,3 +83,10 @@ li.hecho b { text-decoration: line-through; text-decoration-color: color-mix(in 
 @media (prefers-reduced-motion: reduce) { .nota, .punto .halo, .capas-olor > li { animation: none; } }
 
 .enlace { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; letter-spacing: inherit; text-transform: inherit; }
+
+/* Laboratorio del avatar */
+.tabla-medidas { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla-medidas th { text-align: left; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); padding: 6px 6px 6px 0; border-bottom: 1px solid var(--ink); }
+.tabla-medidas td { padding: 8px 6px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tabla-medidas td:nth-child(2) { font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"].vidrio { background: #1a1416; color: #fff; }

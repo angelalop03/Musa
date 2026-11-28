@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Icono, type NombreIcono } from './components/Iconos';
 import { Toasts } from './components/comun';
 import Inicio from './pages/Inicio';
@@ -13,6 +13,8 @@ import Diario from './pages/Diario';
 import Deseos from './pages/Deseos';
 import Pelo from './pages/Pelo';
 import Olor from './pages/Olor';
+import { Cargando } from './components/comun';
+const AvatarLab = lazy(() => import('./pages/AvatarLab'));
 
 const TABS: { id: string; txt: string; ic: NombreIcono }[] = [
   { id: 'inicio', txt: 'Inicio', ic: 'casa' },
@@ -21,9 +23,9 @@ const TABS: { id: string; txt: string; ic: NombreIcono }[] = [
   { id: 'maquillaje', txt: 'Maquillaje', ic: 'maquillaje' },
   { id: 'asesora', txt: 'Asesora', ic: 'asesora' },
 ];
-const PAGINAS: Record<string, () => JSX.Element> = {
+const PAGINAS: Record<string, React.ComponentType> = {
   inicio: Inicio, armario: Armario, probador: Probador, maquillaje: Maquillaje, asesora: Asesora,
-  compras: DeCompras, paleta: Paleta, perfil: Perfil, diario: Diario, deseos: Deseos, pelo: Pelo, olor: Olor,
+  compras: DeCompras, paleta: Paleta, perfil: Perfil, diario: Diario, deseos: Deseos, pelo: Pelo, olor: Olor, avatar: AvatarLab,
 };
 
 const ruta = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || 'inicio').replace(/^hoy$/, 'inicio');
@@ -83,7 +85,7 @@ export default function App() {
           {r !== 'compras' && <a className="iconbtn" href="#/compras" aria-label="De compras: analizar una prenda"><Icono n="camara" /></a>}
           <button className="iconbtn" onClick={cambiar} aria-label={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}><Icono n={oscuro ? 'sol' : 'luna'} /></button>
         </header>
-        <main><Pagina key={hash} /></main>
+        <main><Suspense fallback={<div style={{ padding: 40, textAlign: 'center' }}><Cargando /></div>}><Pagina key={hash} /></Suspense></main>
       </div>
       <nav className="nav" aria-label="Secciones">
         <ul>
