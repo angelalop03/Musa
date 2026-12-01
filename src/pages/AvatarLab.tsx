@@ -1,11 +1,13 @@
-// Laboratorio del avatar (fase 2): tu cara medida con MediaPipe, en 3D low poly, comparada con tu foto
+// Laboratorio del avatar: tu cara medida con MediaPipe (fase 2) y el avatar completo con pelo, cuerpo y ropa (fase 3)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAvatar } from '../avatar/estado';
 import { medirFoto } from '../avatar/medir';
 import { proporcionesFoto, proporciones3D, ipdMm, type Proporciones } from '../avatar/cara/procesar';
 import { TRIANGULOS } from '../avatar/cara/topologia';
 import { Escena, type EscenaRef } from '../avatar/Escena';
-import { Cabeza, useCaraProcesada } from '../avatar/partes/Cabeza';
+import { useCaraProcesada } from '../avatar/partes/Cabeza';
+import { Avatar, useEsqueleto } from '../avatar/Avatar';
+import type { PrendaArriba, PrendaAbajo } from '../avatar/partes/Ropa';
 import { cargarImagen, reducirFoto } from '../lib/img';
 import { Cabecera, SubirFoto, Cargando, toast } from '../components/comun';
 
@@ -18,12 +20,15 @@ export default function AvatarLab() {
   const s = useAvatar();
   const [estado, setEstado] = useState<string | null>(null);
   const escena = useRef<EscenaRef>(null);
+  const [encuadre, setEncuadre] = useState<'cabeza' | 'cuerpo'>('cuerpo');
   useEffect(() => { s.cargar(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const c = useCaraProcesada(s.medida, s.ajustes);
   const color = useMemo(() => s.medida && ({ modo: s.modoColor, contraste: s.contraste, piel: s.medida.colores.piel, labios: s.medida.colores.labios, cejas: s.medida.colores.cejas }), [s.medida, s.modoColor, s.contraste]);
   const prF = useMemo(() => (s.medida ? proporcionesFoto(s.medida) : null), [s.medida]);
   const pr3 = useMemo(() => (c ? proporciones3D(c) : null), [c]);
+  const esq = useEsqueleto(c, s.look.altura);
+  const L = s.look;
 
   const analizar = async (src: string) => {
     try {
@@ -43,7 +48,7 @@ export default function AvatarLab() {
 
   return (
     <div>
-      <Cabecera volver titulo="Tu avatar" lede="Fase 2: tu cara en 3D low poly, construida con los 478 puntos que MediaPipe mide en tu foto. Todo se calcula en este dispositivo." />
+      <Cabecera volver titulo="Tu avatar" lede="Tu avatar low poly: la cara sale de los 478 puntos que MediaPipe mide en tu foto, y el cuerpo, de tus proporciones. Todo se calcula en este dispositivo." />
 
       {!s.medida && (
         <section className="stack">
@@ -56,18 +61,45 @@ export default function AvatarLab() {
         </section>
       )}
 
-      {s.medida && c && color && prF && pr3 && (
+      {s.medida && c && color && prF && pr3 && esq && (
         <>
-          <section className="escenario cara" style={{ height: 'min(62vh, 560px)' }}>
-            <div className="avatar-lienzo"><Escena ref={escena}><Cabeza m={s.medida} c={c} color={color} malla={s.verMalla} /></Escena></div>
+          <section className="escenario cara" style={{ height: encuadre === 'cuerpo' ? 'min(78vh, 720px)' : 'min(62vh, 560px)' }}>
+            <div className="avatar-lienzo"><Escena key={encuadre} ref={escena} suelo={esq.e.suelo} {...(encuadre === 'cuerpo' ? { objetivo: [0, esq.e.suelo + L.altura * 0.5, -0.05] as [number, number, number], distancia: 4.7 } : {})}><Avatar m={s.medida} c={c} color={color} look={L} malla={s.verMalla} /></Escena></div>
             <div className="escenario-top">
+              <div className="seg mini"><button aria-pressed={encuadre === 'cuerpo'} onClick={() => setEncuadre('cuerpo')}>Cuerpo</button><button aria-pressed={encuadre === 'cabeza'} onClick={() => setEncuadre('cabeza')}>Cabeza</button></div>
               <div className="seg mini"><button aria-pressed={s.modoColor === 'foto'} onClick={() => s.set({ modoColor: 'foto' })}>Color foto</button><button aria-pressed={s.modoColor === 'paleta'} onClick={() => s.set({ modoColor: 'paleta' })}>Paleta</button></div>
               <span className="sp" />
               
               <button className="chip vidrio" aria-pressed={s.verMalla} onClick={() => s.set({ verMalla: !s.verMalla })}>Malla</button>
             </div>
-            <div className="escenario-pie" style={{ pointerEvents: 'auto' }}><div className="seg mini" style={{ alignSelf: 'flex-start', marginBottom: 8 }}>{([['Frente', 0], ['¾', 35], ['Perfil', 90], ['Detrás', 180]] as const).map(([t, g]) => <button key={t} onClick={() => escena.current?.vista(g)}>{t}</button>)}</div><span className="small" style={{ color: 'inherit', opacity: 0.75 }}>{TRIANGULOS.length} triángulos · giro corregido {c.giro.yaw.toFixed(1)}° · inclinación {c.giro.roll.toFixed(1)}° · cabeceo {c.giro.pitch.toFixed(1)}°</span></div>
+            <div className="escenario-pie" style={{ pointerEvents: 'auto' }}><div className="seg mini" style={{ alignSelf: 'flex-start', marginBottom: 8 }}>{([['Frente', 0], ['¾', 35], ['Perfil', 90], ['Detrás', 180]] as const).map(([t, g]) => <button key={t} onClick={() => escena.current?.vista(g)}>{t}</button>)}</div><span className="small" style={{ color: 'inherit', opacity: 0.75 }}>{TRIANGULOS.length} triángulos en la cara · giro corregido {c.giro.yaw.toFixed(1)}° · inclinación {c.giro.roll.toFixed(1)}° · cabeceo {c.giro.pitch.toFixed(1)}°</span></div>
           </section>
+
+          <div className="sec"><div><span className="kicker">Fase 3</span><h2>Pelo, ropa y accesorios</h2></div></div>
+          <div className="stack">
+            <Deslizador etiqueta="Altura" valor={L.altura} min={1.5} max={1.8} paso={0.01} sufijo=" m" onChange={(v) => s.fijarAltura(v)} />
+            <Deslizador etiqueta="Largo del pelo (bajo el mentón)" valor={L.pelo.largo} min={0.12} max={0.5} paso={0.01} sufijo=" m" onChange={(v) => s.vestir('pelo', { largo: v })} />
+            <Deslizador etiqueta="Volumen" valor={L.pelo.volumen} min={0} max={1} paso={0.05} onChange={(v) => s.vestir('pelo', { volumen: v })} />
+            <Deslizador etiqueta="Ondas" valor={L.pelo.ondas} min={0} max={1} paso={0.05} onChange={(v) => s.vestir('pelo', { ondas: v })} />
+            <Deslizador etiqueta="Raya (− derecha · + izquierda)" valor={L.pelo.raya} min={-0.03} max={0.03} paso={0.002} sufijo=" m" onChange={(v) => s.vestir('pelo', { raya: v })} />
+            <div className="row">
+              <label className="row small"><input type="color" className="input" value={L.pelo.color} onChange={(e) => s.vestir('pelo', { color: e.target.value })} /> Raíz</label>
+              <label className="row small"><input type="color" className="input" value={L.pelo.puntas} onChange={(e) => s.vestir('pelo', { puntas: e.target.value })} /> Puntas</label>
+            </div>
+            <div className="opcion"><span>Arriba</span><div className="seg full">{([['body-v', 'Body en V'], ['tirantes', 'Tirantes'], ['camisa', 'Camisa']] as [PrendaArriba, string][]).map(([k, t]) => <button key={k} aria-pressed={L.ropa.arriba === k} onClick={() => s.vestir('ropa', { arriba: k })}>{t}</button>)}</div></div>
+            <div className="opcion"><span>Abajo</span><div className="seg full">{([['pantalon', 'Pantalón'], ['falda', 'Falda midi']] as [PrendaAbajo, string][]).map(([k, t]) => <button key={k} aria-pressed={L.ropa.abajo === k} onClick={() => s.vestir('ropa', { abajo: k })}>{t}</button>)}</div></div>
+            <div className="row">
+              <label className="row small"><input type="color" className="input" value={L.ropa.colorArriba} onChange={(e) => s.vestir('ropa', { colorArriba: e.target.value })} /> Arriba</label>
+              <label className="row small"><input type="color" className="input" value={L.ropa.colorAbajo} onChange={(e) => s.vestir('ropa', { colorAbajo: e.target.value })} /> Abajo</label>
+              <label className="row small"><input type="color" className="input" value={L.ropa.zapatos} onChange={(e) => s.vestir('ropa', { zapatos: e.target.value })} /> Zapatos</label>
+            </div>
+            <div className="row">
+              <button className="chip" aria-pressed={L.accesorios.aros} onClick={() => s.vestir('accesorios', { aros: !L.accesorios.aros })}>Aros</button>
+              <button className="chip" aria-pressed={L.accesorios.collar} onClick={() => s.vestir('accesorios', { collar: !L.accesorios.collar })}>Collar de estrella</button>
+              <button className="chip" aria-pressed={L.accesorios.metal === 'oro'} onClick={() => s.vestir('accesorios', { metal: 'oro' })}>Oro</button>
+              <button className="chip" aria-pressed={L.accesorios.metal === 'plata'} onClick={() => s.vestir('accesorios', { metal: 'plata' })}>Plata</button>
+            </div>
+          </div>
 
           <div className="sec"><div><span className="kicker">Comprobación</span><h2>Tu foto y la malla</h2></div></div>
           {s.foto && <Superpuesta foto={s.foto} puntos={s.medida.puntos} />}

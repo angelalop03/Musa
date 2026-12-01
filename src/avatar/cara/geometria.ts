@@ -47,15 +47,28 @@ export function geometriaCara(m: MedidaCara, c: CaraProcesada, o: OpcionesColor)
 }
 
 // Cráneo: icosaedro deformado que cierra la cabeza por detrás de la cara y nunca la atraviesa
-export function geometriaCraneo(c: CaraProcesada) {
+// Medidas de la cabeza (en metros, origen en el nasion) compartidas por cráneo, pelo y cuerpo.
+// La coronilla queda 5 cm por encima del punto más alto de la malla (el 10 de MediaPipe está bajo la línea del pelo):
+// así la cabeza mide ≈ 21 cm de la coronilla al mentón, como una cabeza adulta.
+export function metricasCabeza(c: CaraProcesada) {
   const p = c.p;
   const ovalo = OVALO.map((i) => p[i]);
-  const xs = ovalo.map((v) => v.x), ys = ovalo.map((v) => v.y);
+  const xs = ovalo.map((v) => v.x);
   const ancho = (Math.max(...xs) - Math.min(...xs)) / 2;
-  const top = Math.max(...ys), bot = Math.min(...ys);
+  const top = p[10].y + 0.05, base = p[152].y + 0.02;
   const lados = (p[234].z + p[454].z) / 2;
-  const centro = new THREE.Vector3(0, top - (top - bot) * 0.42, lados - 0.012);
-  const rx = ancho * 1.02, ry = (top - bot) * 0.56, rzAtras = 0.098, rzDelante = Math.max(0.03, -centro.z + 0.004);
+  const centro = new THREE.Vector3(0, (top + base) / 2, lados - 0.012);
+  return {
+    ovalo, centro, top, menton: p[152].clone(),
+    rx: ancho * 1.02, ry: (top - base) / 2, rzAtras: 0.098, rzDelante: Math.max(0.03, -centro.z + 0.004),
+    oreja: new THREE.Vector3(ancho * 1.0, (p[234].y + p[454].y) / 2 - 0.01, lados - 0.006),
+  };
+}
+export type MetricasCabeza = ReturnType<typeof metricasCabeza>;
+
+export function geometriaCraneo(c: CaraProcesada) {
+  const p = c.p;
+  const { ovalo, centro, rx, ry, rzAtras, rzDelante } = metricasCabeza(c);
   const g = new THREE.IcosahedronGeometry(1, 3);
   const pp = g.attributes.position as THREE.BufferAttribute;
   const dentro = (x: number, y: number) => {

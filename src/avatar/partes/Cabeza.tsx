@@ -33,7 +33,7 @@ export function Ojos({ c, iris }: { c: CaraProcesada; iris: string }) {
     const cx = pts.reduce((s, v) => s + v.x, 0) / pts.length, cy = pts.reduce((s, v) => s + v.y, 0) / pts.length;
     const zPar = Math.max(...pts.map((v) => v.z));
     const { g, R } = geometriaOjo(ir.r, iris);
-    return { g, pos: new THREE.Vector3(cx * 0.4 + ir.c.x * 0.6, cy * 0.4 + ir.c.y * 0.6, zPar - R - 0.0015) };
+    return { g, pos: new THREE.Vector3(cx * 0.4 + ir.c.x * 0.6, cy * 0.4 + ir.c.y * 0.6, zPar - R - 0.003) };
   }), [c, iris]);
   const mat = useMemo(() => new THREE.MeshPhysicalMaterial({ vertexColors: true, flatShading: true, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08 }), []);
   return <>{ojos.map((o, i) => <mesh key={i} geometry={o.g} material={mat} position={o.pos} />)}</>;
