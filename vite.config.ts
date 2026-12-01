@@ -42,7 +42,7 @@ export default defineConfig({
         description: 'Colorimetría, armario, maquillaje y pelo: qué ponerte, cómo maquillarte y qué comprar.',
         lang: 'es-ES',
         theme_color: '#6D1A36',
-        background_color: '#ffffff',
+        background_color: '#fbf5f3',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

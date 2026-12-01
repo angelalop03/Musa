@@ -7,3 +7,6 @@ dev-dist
 # foto personal: nunca al repositorio
 referencias/probador-colores.html
 privado/
+
+.vercel
+.env*

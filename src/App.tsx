@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Icono, type NombreIcono } from './components/Iconos';
 import { Toasts } from './components/comun';
+import { Splash } from './components/Splash';
 import Inicio from './pages/Inicio';
 import Armario from './pages/Armario';
 import Probador from './pages/Probador';
@@ -35,7 +36,7 @@ function useTema() {
   const oscuroSistema = matchMedia('(prefers-color-scheme: dark)').matches;
   const oscuro = tema ? tema === 'dark' : oscuroSistema;
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#121014' : '#ffffff');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#141013' : '#fbf5f3');
   }, [oscuro]);
   const cambiar = () => {
     const nuevo = oscuro ? 'light' : 'dark';
@@ -95,6 +96,7 @@ export default function App() {
         </ul>
       </nav>
       <Toasts />
+      <Splash />
     </>
   );
 }

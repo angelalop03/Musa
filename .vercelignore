@@ -1,0 +1,9 @@
+# Nunca se suben a Vercel: datos privados y claves
+privado/
+referencias/probador-colores.html
+.env
+.env.local
+.claude/
+node_modules
+dist
+dev-dist
