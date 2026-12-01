@@ -103,3 +103,13 @@ ol.indice > li > b, ol.indice > li > span, ol.indice > li > label { grid-column:
 .pregunta { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .diagnostico { margin-top: 18px; padding: 18px; border-radius: 4px; background: var(--wineSoft); border-left: 3px solid var(--wineInk); }
 .diagnostico.listo p { font-size: 15.5px; }
+
+/* Sin avatar todavía: invitación a crearlo */
+.sin-avatar { display: grid; place-items: center; padding: 24px; }
+.sin-avatar .aviso { max-width: 300px; text-decoration: none; color: inherit; }
+
+/* Retrato 2D: la zona del paso actual late */
+.resalte-zona { animation: latido-zona 1.6s ease-in-out infinite; }
+@keyframes latido-zona { 0%, 100% { opacity: .22; } 50% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .resalte-zona { animation: none; opacity: .45; } }
+.retrato-lienzo { position: absolute; inset: 0; padding-top: 44px; }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Icono, type NombreIcono } from './components/Iconos';
 import { Toasts } from './components/comun';
 import Inicio from './pages/Inicio';
@@ -14,7 +14,7 @@ import Deseos from './pages/Deseos';
 import Pelo from './pages/Pelo';
 import Olor from './pages/Olor';
 import { Cargando } from './components/comun';
-const AvatarLab = lazy(() => import('./pages/AvatarLab'));
+import TuAvatar from './pages/TuAvatar';
 
 const TABS: { id: string; txt: string; ic: NombreIcono }[] = [
   { id: 'inicio', txt: 'Inicio', ic: 'casa' },
@@ -25,7 +25,7 @@ const TABS: { id: string; txt: string; ic: NombreIcono }[] = [
 ];
 const PAGINAS: Record<string, React.ComponentType> = {
   inicio: Inicio, armario: Armario, probador: Probador, maquillaje: Maquillaje, asesora: Asesora,
-  compras: DeCompras, paleta: Paleta, perfil: Perfil, diario: Diario, deseos: Deseos, pelo: Pelo, olor: Olor, avatar: AvatarLab,
+  compras: DeCompras, paleta: Paleta, perfil: Perfil, diario: Diario, deseos: Deseos, pelo: Pelo, olor: Olor, avatar: TuAvatar,
 };
 
 const ruta = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || 'inicio').replace(/^hoy$/, 'inicio');

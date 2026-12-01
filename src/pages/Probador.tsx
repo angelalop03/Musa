@@ -1,13 +1,13 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { paleta } from '../data';
 import { veredicto, hexToRgb, hexValido, sombrear } from '../lib/color';
 import { cargarImagen, leerArchivo, reducirFoto } from '../lib/img';
 import { useGuardado } from '../lib/db';
 import { Cabecera, Hoja, SubirFoto, Veredicto, toast } from '../components/comun';
 import { Icono } from '../components/Iconos';
-import type { Escote, Manga, Metal, Tejido } from '../three/avatar';
+import Retrato, { type Prenda, type Tejido } from '../components/Retrato';
 
-const Avatar3D = lazy(() => import('../components/Avatar3D'));
+type Metal = 'oro' | 'plata';
 
 type Datos = { foto: string; mascara: string } | null;
 const LABIOS: [string, string | null][] = [['Natural', null], ['Baya', '#8E2E4A'], ['Rosa malva', '#c07a8a'], ['Vino', '#6A1B2E']];
@@ -52,8 +52,7 @@ export default function Probador() {
   const [hex, setHex] = useState(q && hexValido('#' + q) ? '#' + q.toUpperCase() : '#6D1A36');
   const [pin, setPin] = useState<string | null>(null);
   const [vista, setVista] = useGuardado<'3d' | 'foto'>('probador-vista', '3d');
-  const [escote, setEscote] = useState<Escote>('V');
-  const [manga, setManga] = useState<Manga>('larga');
+  const [prenda, setPrenda] = useGuardado<Prenda>('probador-prenda2', 'v');
   const [tejido, setTejido] = useState<Tejido>('saten');
   const [metal, setMetal] = useState<Metal>('plata');
   const [labio, setLabio] = useState<string | null>(null);
@@ -87,12 +86,12 @@ export default function Probador() {
 
   return (
     <div>
-      <Cabecera titulo="Probador" lede="Pruébate cualquier color sobre ti. Gira la figura con el dedo y fíjate en cómo cambia la luz de tu cara." />
+      <Cabecera titulo="Probador" lede="Pruébate cualquier color junto a tu cara, de pecho para arriba. Fíjate en cómo cambian tu piel y tus ojos." />
 
       <section className="escenario" style={{ background: fondo }}>
         <div className="escenario-top">
           <div className="seg mini" role="group" aria-label="Vista">
-            <button aria-pressed={vista === '3d'} onClick={() => setVista('3d')}>3D</button>
+            <button aria-pressed={vista === '3d'} onClick={() => setVista('3d')}>Avatar</button>
             <button aria-pressed={vista === 'foto'} onClick={() => setVista('foto')}>Mi foto</button>
           </div>
           <span className="sp" />
@@ -103,9 +102,7 @@ export default function Probador() {
         </div>
 
         {vista === '3d' && (
-          <Suspense fallback={<div className="avatar-lienzo cargando3d"><span className="cargando"><i /><i /><i /></span></div>}>
-            <Avatar3D className="avatar-lienzo" estado={{ prenda: hex, escote, manga, tejido, metal, labio, encuadre: 'busto', girar: true }} />
-          </Suspense>
+          <div className="retrato-lienzo"><Retrato encuadre="busto" prenda={prenda} colorPrenda={hex} tejido={tejido} metal={metal} labio={labio} titulo={`Tu avatar con ${nombre(hex)}`} /></div>
         )}
         {vista === 'foto' && (
           <div className={'fotos' + (pin && img ? ' dos' : '')}>
@@ -133,14 +130,13 @@ export default function Probador() {
 
       {vista === '3d' ? (
         <section className="ajustes">
-          <Opciones etiqueta="Escote" valor={escote} onChange={setEscote} opciones={[['V', 'En V'], ['R', 'Redondo'], ['B', 'Barco']]} />
-          <Opciones etiqueta="Manga" valor={manga} onChange={setManga} opciones={[['larga', 'Larga'], ['sin', 'Sin manga']]} />
+          <Opciones etiqueta="Prenda" valor={prenda} onChange={setPrenda} opciones={[['v', 'En V'], ['redondo', 'Redondo'], ['camisa', 'Camisa'], ['chaqueta', 'Chaqueta']]} />
           <Opciones etiqueta="Tejido" valor={tejido} onChange={setTejido} opciones={[['mate', 'Mate'], ['saten', 'Satén'], ['terciopelo', 'Terciopelo']]} />
           <Opciones etiqueta="Metal" valor={metal} onChange={setMetal} opciones={[['plata', 'Plata'], ['oro', 'Oro']]} />
           <div className="opcion"><span>Labios</span>
             <div className="row">{LABIOS.map(([t, h]) => <button key={t} className="chip" aria-pressed={labio === h} onClick={() => setLabio(h)}><i className="dot" style={{ background: h ?? '#C27A76' }} />{t}</button>)}</div>
           </div>
-          <p className="tip">Es una figura estilizada con tus colores (piel, pelo, ojos y cejas). Para la prueba más fiel, usa «Mi foto»: un color te favorece si la piel se ve uniforme y los ojos más claros.</p>
+          <p className="tip">Es tu avatar ilustrado, con tus colores (los cambias en «Tu avatar»). Para la prueba más fiel, usa también «Mi foto»: un color te favorece si la piel se ve uniforme y los ojos más claros.</p>
         </section>
       ) : (
         <section className="row">

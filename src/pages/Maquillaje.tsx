@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { RUTINAS, C, type Zona } from '../data/rutinas';
 import { VALORACION, comprasIniciales, type Producto } from '../data';
 import { useGuardado, id } from '../lib/db';
@@ -7,16 +7,14 @@ import { Cara, DibujoProducto } from '../components/Dibujos';
 import type { Producto as Prod } from '../data';
 import { Cabecera, Hoja, toast } from '../components/comun';
 import { Icono } from '../components/Iconos';
-import type { Capa } from '../three/texturas';
-
-const Avatar3D = lazy(() => import('../components/Avatar3D'));
+import Retrato, { type Capa } from '../components/Retrato';
 type Vista = 'maquillate' | 'tocador';
 
 export default function Maquillaje() {
   const [vista, setVista] = useGuardado<Vista>('maq-vista3', 'maquillate');
   return (
     <div>
-      <Cabecera titulo="Maquillaje" lede="Tu cara en 3D se maquilla contigo, paso a paso. En el tocador te pruebas tus productos." />
+      <Cabecera titulo="Maquillaje" lede="Tu avatar se maquilla contigo, paso a paso: la zona de cada paso late en tu cara para que sepas exactamente dónde va. En el tocador te pruebas tus productos." />
       <div className="seg full" style={{ marginTop: 14 }}>
         <button aria-pressed={vista === 'maquillate'} onClick={() => setVista('maquillate')}>Maquíllate</button>
         <button aria-pressed={vista === 'tocador'} onClick={() => setVista('tocador')}>Tocador</button>
@@ -29,9 +27,8 @@ export default function Maquillaje() {
 
 const Escenario3D = ({ capas, labio, resalte, children }: { capas: Capa[]; labio?: string | null; resalte?: Zona[]; children?: React.ReactNode }) => (
   <section className="escenario cara">
-    <Suspense fallback={<div className="avatar-lienzo cargando3d"><span className="cargando"><i /><i /><i /></span></div>}>
-      <Avatar3D className="avatar-lienzo" estado={{ encuadre: 'cara', girar: false, prenda: '#1C1A1E', escote: 'R', tejido: 'mate', maquillaje: capas, labio: labio ?? null, resalte: resalte ?? [] }} />
-    </Suspense>
+    {/* Tu avatar en primer plano: cada capa se pinta en su zona exacta y la del paso actual late */}
+    <div className="retrato-lienzo"><Retrato encuadre="cara" prenda="redondo" colorPrenda="#1C1A1E" maquillaje={capas} labio={labio ?? null} resalte={resalte ?? []} titulo="Tu avatar maquillado" /></div>
     {children}
   </section>
 );
