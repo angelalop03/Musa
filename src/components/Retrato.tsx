@@ -139,8 +139,9 @@ export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', col
       {pelo.atras.map((m, i) => <path key={i} d={m.d} fill={t.tonosPelo[0]} stroke={TINTA} strokeWidth="1" strokeLinejoin="round" />)}
 
       {/* Cuello, hombros y orejas */}
-      <path d="M24,300 C28,262 50,238 98,222 C108,220 132,220 142,222 C190,238 212,262 216,300Z" fill={k.piel} {...linea} />
-      <path d="M103,160 L102,214 C111,224 129,224 138,214 L137,160Z" fill={k.piel} {...linea} />
+      {/* Cuello y hombros en una sola silueta: el cuello se abre hacia los hombros sin línea de corte
+          (el borde de arriba queda escondido detrás de la cara) */}
+      <path d="M24,300 C28,262 50,238 88,227 C97,224 102,217 103,206 L103,160 L137,160 L137,206 C138,217 143,224 152,227 C190,238 212,262 216,300Z" fill={k.piel} {...linea} />
       <path d="M102,166 C110,190 130,190 138,166 L138,190 C128,204 112,204 102,190Z" fill={t.sombraPiel} />
       <path d="M98,232 Q108,237 115,234 M142,232 Q132,237 125,234" fill="none" stroke={t.lineaPiel} strokeWidth=".9" opacity=".5" />
       {[0, 1].map((i) => (

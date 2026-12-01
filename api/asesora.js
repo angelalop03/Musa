@@ -33,7 +33,7 @@ function buildSystem(armarioCliente, modo, buscar = BUSQUEDA()) {
 }
 
 // Filtro rápido (barato) antes de llamar a la IA. El prompt de sistema es la segunda barrera.
-const TEMAS = /(ropa|prenda|vestid|vestir|camis|body|top|jersey|abrigo|chaqueta|blazer|falda|pantal|vaquer|zapat|bota|sandalia|bolso|joya|pendient|collar|anillo|pulsera|metal|oro|plata|color|paleta|estaci[oó]n|invierno|oto[ñn]o|maquill|base|corrector|colorete|labial|labio|pintalabios|gloss|sombra|m[aá]scara|r[ií]mel|delineador|eyeliner|kohl|ceja|pesta[ñn]|iluminador|bronce|polvo|pelo|cabello|tinte|mechas|peinado|onda|rizo|blowout|champ|mascarilla|olor|huel|perfume|colonia|fragancia|crema|corte|flequillo|look|outfit|estilo|combina|sienta|favorece|queda|pongo|poner|llevar|comprar|compra|tienda|talla|escote|cuello|tejido|boda|cena|fiesta|evento|armario|referencia|ref\.|zara|stradivarius|mango|bershka|massimo|pull|h&m|uniqlo|cos\b|primark|sephora|druni|kiko|https?:)/i;
+const TEMAS = /(ropa|prenda|vestid|vestir|camis|body|top|jersey|abrigo|chaqueta|blazer|falda|pantal|vaquer|zapat|bota|sandalia|bolso|joya|pendient|collar|anillo|pulsera|metal|oro|plata|color|paleta|estaci[oó]n|invierno|oto[ñn]o|maquill|base|corrector|colorete|labial|labio|pintalabios|gloss|sombra|m[aá]scara|r[ií]mel|delineador|eyeliner|kohl|ceja|pesta[ñn]|iluminador|bronce|polvo|pelo|cabello|melena|tinte|mechas|peinado|pein|onda|ondula|rizo|blowout|champ|mascarilla|acondicionador|aceite|s[eé]rum|espuma|mousse|laca|fijador|protector|secador|secar|moldeador|cepillo|plancha|tenacilla|rulo|churrito|frizz|encresp|puntas|ra[ií]z|lavar|lavo|lavado|grasa|volumen|dur(?:a|e|an|ar)|aguant|olor|oler|huel|aroma|perfum|colonia|fragancia|body ?mist|bruma|desodorante|vainilla|coco|crema|hidratante|ducha|gel|corte|flequillo|look|outfit|estilo|combina|sienta|favorece|queda|pongo|poner|llevar|comprar|compra|tienda|talla|escote|cuello|tejido|boda|cena|fiesta|evento|armario|referencia|ref\.|zara|stradivarius|mango|bershka|massimo|pull|h&m|uniqlo|cos\b|primark|sephora|druni|kiko|https?:)/i;
 
 // GEMINI_MODEL admite varios IDs separados por comas: si uno está saturado (503) o sin cuota (429), prueba el siguiente.
 // En modo referencia, si la búsqueda de Google no está disponible, responde sin ella.
@@ -70,7 +70,9 @@ async function callGemini(model, system, messages, image, buscar, sinPensar = tr
     body: JSON.stringify(body),
   });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 400 && sinPensar && /think/i.test(j?.error?.message ?? '')) return callGemini(model, system, messages, image, buscar, false);
+  // Algunos modelos (p. ej. gemini-3.5-flash-lite) rechazan el ajuste de pensamiento con un 400 genérico
+  // («Request contains an invalid argument»): ante cualquier 400 se reintenta sin él
+  if (r.status === 400 && sinPensar) return callGemini(model, system, messages, image, buscar, false);
   if (!r.ok) throw Object.assign(new Error(j?.error?.message || 'error'), { status: r.status });
   const cand = j?.candidates?.[0];
   const reply = cand?.content?.parts?.map((p) => p.text).filter(Boolean).join('') ?? '';
@@ -96,7 +98,7 @@ export default async function handler(req, res) {
   const { messages = [], image = null, armario = null, modo = 'chat' } = req.body || {};
   const last = messages.at(-1)?.content ?? '';
   if (!image && modo === 'chat' && !TEMAS.test(last)) {
-    return res.json({ reply: 'Eso se sale de lo mío: yo solo te asesoro sobre ropa, maquillaje y estilo. ¿Te ayudo a elegir algo?' });
+    return res.json({ reply: 'Eso se sale de lo mío: yo solo te asesoro sobre ropa, maquillaje, pelo, olor y estilo. ¿Te ayudo a elegir algo?' });
   }
   const claude = process.env.AI_PROVIDER === 'claude';
   if (claude ? !process.env.ANTHROPIC_API_KEY : !process.env.GEMINI_API_KEY || !process.env.GEMINI_MODEL) {

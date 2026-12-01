@@ -7,7 +7,7 @@ import { Cabecera, Cargando } from '../components/comun';
 import { Texto } from '../components/Texto';
 import { Icono } from '../components/Iconos';
 
-const SUGERENCIAS = ['¿Me sienta este color?', '¿Qué labial me pongo con mi top burdeos?', '¿Qué me pongo para una cena elegante?', '¿Qué corte de pelo me favorece?', '¿Qué me falta en el armario?'];
+const SUGERENCIAS = ['¿Me sienta este color?', '¿Qué labial me pongo con mi top burdeos?', '¿Cómo hago que el blowout me dure hasta mañana?', '¿Cómo hago que mi colonia dure todo el día?', '¿Qué me falta en el armario?'];
 
 export default function Asesora() {
   const [chat, setChat] = useGuardado<Mensaje[]>('asesora-chat', []);
@@ -34,7 +34,7 @@ export default function Asesora() {
 
   return (
     <div>
-      <Cabecera titulo="Tu asesora" lede="Pregúntale sobre ropa, colores, maquillaje, pelo o accesorios. Conoce tu perfil, tu paleta, tu neceser y tu armario." />
+      <Cabecera titulo="Tu asesora" lede="Pregúntale sobre ropa, colores, maquillaje, pelo, olor o accesorios. Conoce tu perfil, tu paleta, tu neceser, tu armario y tus productos de pelo y olor." />
       <p className="small" style={{ marginTop: 6 }}>{usados} de {LIMITE_DIARIO} consultas al día · IA gratuita (Gemini). Las fotos que envíes pasan por Google: mejor prendas y productos que tu cara.</p>
 
       <section className="chat" aria-live="polite">
