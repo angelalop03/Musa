@@ -34,6 +34,8 @@ function mezclar(a: string, b: string, t: number) {
 }
 
 const TINTA = '#2A1712';
+// Cuánto sube el cuerpo respecto a la cara (cuello más corto)
+const SUBIR = 14;
 // Lo que no se ve en la cara: hidratante, polvos transparentes, spray
 const visible = ([z, c]: Capa) => z !== 'spray' && c.toLowerCase() !== '#ffffff';
 const NITIDAS: Zona[] = ['lashes', 'upperLine', 'lower', 'inner'];
@@ -120,7 +122,7 @@ export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', col
     return <g key={z + i} {...(trazo ? { stroke: c } : { fill: c })} opacity={o ?? 0.55} dangerouslySetInnerHTML={{ __html: forma }} />;
   };
   // En primer plano se deja aire abajo: ahí va el nombre del paso sin tapar los labios
-  const viewBox = encuadre === 'cara' ? '36 6 168 236' : encuadre === 'detalle' ? '56 62 128 128' : '0 0 240 300';
+  const viewBox = encuadre === 'cara' ? '36 6 168 236' : encuadre === 'detalle' ? '56 62 128 128' : `0 0 240 ${300 - SUBIR}`;
   // La zona del paso actual late para que se vea dónde va el producto
   const latido = (zonas: Zona[]) => zonas.length > 0 && (
     <g className="resalte-zona" fill="#E0739A" stroke="#fff" strokeWidth=".8" strokeDasharray="2 2">
@@ -164,10 +166,14 @@ export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', col
 
       {/* Cuello, hombros y orejas */}
       {/* Cuello y hombros en una sola silueta: el cuello se abre hacia los hombros sin línea de corte
-          (el borde de arriba queda escondido detrás de la cara) */}
+          (el borde de arriba queda escondido detrás de la cara). El cuerpo sube SUBIR unidades para que
+          el cuello no quede largo; la cara no se mueve porque el maquillaje va alineado con ella. */}
+      <g transform={`translate(0 ${-SUBIR})`}>
       <path d="M24,300 C28,262 50,238 88,227 C97,224 102,217 103,206 L103,160 L137,160 L137,206 C138,217 143,224 152,227 C190,238 212,262 216,300Z" fill={k.piel} {...linea} />
-      <path d="M102,166 C110,190 130,190 138,166 L138,190 C128,204 112,204 102,190Z" fill={t.sombraPiel} />
       <path d="M98,232 Q108,237 115,234 M142,232 Q132,237 125,234" fill="none" stroke={t.lineaPiel} strokeWidth=".9" opacity=".5" />
+      </g>
+      {/* Sombra del mentón sobre el cuello */}
+      <path d="M102,166 C110,190 130,190 138,166 L138,186 C128,198 112,198 102,186Z" fill={t.sombraPiel} />
       {[0, 1].map((i) => (
         <g key={i} transform={i ? espejo : undefined}>
           <path d="M68,98 C57,94 55,112 59,121 C61,127 66,130 71,127Z" fill={k.piel} {...linea} />
@@ -175,7 +181,8 @@ export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', col
         </g>
       ))}
 
-      {/* Prenda */}
+      {/* Prenda y collar (suben con el cuerpo) */}
+      <g transform={`translate(0 ${-SUBIR})`}>
       {prenda === 'chaqueta' && <path d={PRENDAS.redondo} fill="#EFE4CF" {...linea} />}
       {prenda === 'chaqueta' && <path d="M100,226 C108,240 132,240 140,226" fill="none" stroke="#C9B99C" strokeWidth="1.2" />}
       <path d={PRENDAS[prenda]} fill={colorPrenda} {...linea} />
@@ -196,6 +203,7 @@ export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', col
         <path d="M105,224 Q120,246 135,224" fill="none" stroke={t.metal} strokeWidth=".9" />
         <path d="M120,240.5 l1.3,2.8 3,.3 -2.3,2 .7,3 -2.7,-1.6 -2.7,1.6 .7,-3 -2.3,-2 3,-.3Z" fill={t.metal} stroke={TINTA} strokeWidth=".4" />
       </g>}
+      </g>
 
       {/* Cara */}
       <path d={CARA} fill={k.piel} {...linea} />
