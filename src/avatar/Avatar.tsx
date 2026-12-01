@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import type { MedidaCara } from './medir';
 import type { CaraProcesada } from './cara/procesar';
-import { metricasCabeza, type OpcionesColor } from './cara/geometria';
+import { metricasCabeza, pielMedia, type OpcionesColor } from './cara/geometria';
 import { esqueleto } from './cuerpo/esqueleto';
 import { Cabeza } from './partes/Cabeza';
 import { Pelo } from './partes/Pelo';
@@ -22,13 +22,14 @@ export function useEsqueleto(c: CaraProcesada | null, altura: number) {
 export function Avatar({ m, c, color, look, malla = false, sinPelo = false }: { m: MedidaCara; c: CaraProcesada; color: OpcionesColor; look: Look; malla?: boolean; sinPelo?: boolean }) {
   const esq = useEsqueleto(c, look.altura)!;
   const { h, e } = esq;
-  const piel = m.colores.piel;
+  // El cuerpo toma el tono medio de la cara tal como se pinta, para que cráneo, cuello y brazos no se vean de otro color
+  const piel = useMemo(() => pielMedia(m, c, color), [m, c, color]);
   const r = look.ropa;
   const manga = r.arriba === 'camisa' ? r.colorArriba : null;
   const pernera = r.abajo === 'pantalon' ? { color: r.colorAbajo, ancho: r.anchoPernera } : null;
   return (
     <group name="avatar">
-      <Cabeza m={m} c={c} color={color} malla={malla} />
+      <Cabeza m={m} c={c} color={color} malla={malla} piel={piel} />
       {!sinPelo && <Pelo h={h} e={e} o={look.pelo} />}
       <Cuello h={h} e={e} piel={piel} />
       <Torso e={e} piel={piel} />

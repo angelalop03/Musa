@@ -1,9 +1,10 @@
 // Ropa del torso y la cadera: capas ajustadas al cuerpo (las mangas y perneras van en Brazo y Pierna)
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { loft, type Anillo } from '../geo/loft';
+import { loft, facetas, type Anillo } from '../geo/loft';
+import { material, tipoTela } from '../materiales';
 import type { Esqueleto } from '../cuerpo/esqueleto';
-import { anillosTorso, materialPlano } from './Cuerpo';
+import { anillosTorso } from './Cuerpo';
 
 export type PrendaArriba = 'body-v' | 'tirantes' | 'camisa';
 export type PrendaAbajo = 'pantalon' | 'falda';
@@ -45,10 +46,10 @@ function geometriaAbajo(e: Esqueleto, tipo: PrendaAbajo) {
 }
 
 export function Ropa({ e, o }: { e: Esqueleto; o: OpcionesRopa }) {
-  const arriba = useMemo(() => geometriaArriba(e, o.arriba), [e, o.arriba]);
-  const abajo = useMemo(() => geometriaAbajo(e, o.abajo), [e, o.abajo]);
-  const mArriba = useMemo(() => materialPlano(o.colorArriba, { side: THREE.DoubleSide, roughness: 0.7 }), [o.colorArriba]);
-  const mAbajo = useMemo(() => materialPlano(o.colorAbajo, { side: THREE.DoubleSide, roughness: 0.75 }), [o.colorAbajo]);
+  const arriba = useMemo(() => facetas(geometriaArriba(e, o.arriba)), [e, o.arriba]);
+  const abajo = useMemo(() => facetas(geometriaAbajo(e, o.abajo)), [e, o.abajo]);
+  const mArriba = material(tipoTela(o.colorArriba), o.colorArriba);
+  const mAbajo = material(tipoTela(o.colorAbajo), o.colorAbajo);
   return (
     <group name="ropa">
       <mesh geometry={arriba} material={mArriba} castShadow receiveShadow />

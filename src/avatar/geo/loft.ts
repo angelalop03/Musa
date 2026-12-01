@@ -89,3 +89,23 @@ export function orientarFuera(pos: number[] | Float32Array, centro: THREE.Vector
   }
   return pos;
 }
+
+// Acabado low poly: cada faceta recibe un matiz de luminosidad propio (estable, según su posición),
+// como en las ilustraciones low poly. Multiplica el color por vértice (lo crea si no existe). Idempotente.
+export function facetas(g: THREE.BufferGeometry, variacion = 0.045) {
+  if (g.userData.facetas) return g;
+  const geo = g.index ? g.toNonIndexed() : g;
+  if (geo !== g) { g.setIndex(null); g.setAttribute('position', geo.attributes.position); if (geo.attributes.normal) g.setAttribute('normal', geo.attributes.normal); }
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  let col = g.attributes.color as THREE.BufferAttribute | undefined;
+  if (!col) { col = new THREE.Float32BufferAttribute(new Float32Array(pos.count * 3).fill(1), 3); g.setAttribute('color', col); }
+  for (let i = 0; i + 2 < pos.count; i += 3) {
+    const cx = pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2), cy = pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2), cz = pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2);
+    const s = Math.sin(cx * 1271.3 + cy * 3117.7 + cz * 1789.1) * 43758.5453;
+    const k = 1 + (s - Math.floor(s) - 0.5) * 2 * variacion;
+    for (let j = 0; j < 3; j++) col.setXYZ(i + j, col.getX(i + j) * k, col.getY(i + j) * k, col.getZ(i + j) * k);
+  }
+  col.needsUpdate = true;
+  g.userData.facetas = true;
+  return g;
+}

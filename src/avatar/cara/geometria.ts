@@ -17,32 +17,50 @@ function aplanar(hex: string, ref: THREE.Color, contraste: number) {
   return new THREE.Color().setHSL(h.h, h.s * (0.6 + 0.4 * contraste), r.l + (h.l - r.l) * contraste);
 }
 
-export function geometriaCara(m: MedidaCara, c: CaraProcesada, o: OpcionesColor) {
+function coloresCara(m: MedidaCara, c: CaraProcesada, o: OpcionesColor) {
   const reg: Region[] = clasificar((i) => [c.p[i].x, c.p[i].y]);
   const piel = new THREE.Color(o.piel), labios = new THREE.Color(o.labios), cejas = new THREE.Color(o.cejas);
-  const pos: number[] = [], col: number[] = [];
-  TRIANGULOS.forEach((t, k) => {
-    let [a, b, d] = t;
-    // Orden antihorario visto de frente → la normal mira hacia fuera
-    const A = c.p[a], B = c.p[b], Dv = c.p[d];
-    if ((B.x - A.x) * (Dv.y - A.y) - (B.y - A.y) * (Dv.x - A.x) < 0) [b, d] = [d, b];
-    for (const i of [a, b, d]) pos.push(c.p[i].x, c.p[i].y, c.p[i].z);
-    let color: THREE.Color;
+  const colores = TRIANGULOS.map((_, k) => {
     const r = reg[k];
     if (o.modo === 'foto') {
       const crudo = new THREE.Color(m.colorTri[k]);
       const hsl = { h: 0, s: 0, l: 0 }; crudo.getHSL(hsl);
       // Mechones de pelo sobre la piel en la foto: se sustituyen por piel
-      if (r === 'piel' && hsl.l < 0.26) color = piel.clone();
-      else color = aplanar(m.colorTri[k], piel, r === 'piel' ? o.contraste : Math.min(1, o.contraste + 0.35));
-    } else {
-      color = r === 'labios' ? labios : r === 'cejas' ? cejas : r === 'pestanas' ? new THREE.Color('#1c1412') : r === 'parpadoInf' ? piel.clone().offsetHSL(0, 0.02, -0.06) : piel;
+      if (r === 'piel' && hsl.l < 0.26) return piel.clone();
+      return aplanar(m.colorTri[k], piel, r === 'piel' ? o.contraste : Math.min(1, o.contraste + 0.35));
     }
-    for (let j = 0; j < 3; j++) col.push(color.r, color.g, color.b);
+    return r === 'labios' ? labios : r === 'cejas' ? cejas : r === 'pestanas' ? new THREE.Color('#1c1412') : r === 'parpadoInf' ? piel.clone().offsetHSL(0, 0.02, -0.06) : piel;
+  });
+  return { reg, colores };
+}
+
+// Tono medio de la piel de la cara tal como se pinta: el cráneo, el cuello y el cuerpo lo usan para no verse de otro color
+export function pielMedia(m: MedidaCara, c: CaraProcesada, o: OpcionesColor) {
+  const { reg, colores } = coloresCara(m, c, o);
+  const suma = new THREE.Color(0, 0, 0); let n = 0;
+  colores.forEach((col, k) => { if (reg[k] === 'piel') { suma.r += col.r; suma.g += col.g; suma.b += col.b; n++; } });
+  return n ? '#' + new THREE.Color(suma.r / n, suma.g / n, suma.b / n).getHexString() : o.piel;
+}
+
+// Grupo 0: piel y rasgos; grupo 1: labios (material con algo de brillo)
+export function geometriaCara(m: MedidaCara, c: CaraProcesada, o: OpcionesColor) {
+  const { reg, colores } = coloresCara(m, c, o);
+  const capas = [{ pos: [] as number[], col: [] as number[] }, { pos: [] as number[], col: [] as number[] }];
+  TRIANGULOS.forEach((t, k) => {
+    let [a, b, d] = t;
+    // Orden antihorario visto de frente → la normal mira hacia fuera
+    const A = c.p[a], B = c.p[b], Dv = c.p[d];
+    if ((B.x - A.x) * (Dv.y - A.y) - (B.y - A.y) * (Dv.x - A.x) < 0) [b, d] = [d, b];
+    const capa = capas[reg[k] === 'labios' ? 1 : 0];
+    for (const i of [a, b, d]) capa.pos.push(c.p[i].x, c.p[i].y, c.p[i].z);
+    const color = colores[k];
+    for (let j = 0; j < 3; j++) capa.col.push(color.r, color.g, color.b);
   });
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('position', new THREE.Float32BufferAttribute([...capas[0].pos, ...capas[1].pos], 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute([...capas[0].col, ...capas[1].col], 3));
+  const n0 = capas[0].pos.length / 3, n1 = capas[1].pos.length / 3;
+  g.addGroup(0, n0, 0); g.addGroup(n0, n1, 1);
   g.computeVertexNormals();
   return g;
 }

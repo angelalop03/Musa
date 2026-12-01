@@ -86,8 +86,10 @@ export function geometriaMechones(h: MetricasCabeza, e: Esqueleto, o: OpcionesPe
     const delante = i < delanteN;
     // Del lado contrario a la raya hay más pelo y más volumen (raya ligeramente lateral)
     const ladoGrande = Math.sign(o.raya) === -lado ? 1.12 : 0.94;
-    const a0 = lado * (delante ? 0.95 + rnd() * 0.8 : 1.95 + rnd() * 1.13);
-    const fase = Math.round(Math.abs(a0) * 4) * 1.7 + rnd() * 1.4;
+    // Los de delante caen desde la sien, por detrás del pómulo: de perfil se le ve el ojo
+    const a0 = lado * (delante ? 1.35 + rnd() * 0.55 : 1.95 + rnd() * 1.13);
+    // Fase de la onda continua alrededor de la cabeza: los mechones vecinos ondulan juntos y forman ondas grandes (blowout)
+    const fase = Math.abs(a0) * 2.2 + rnd() * 0.5;
     const largo = o.largo * (delante ? 0.92 + rnd() * 0.16 : 1 + rnd() * 0.2);
     const yPunta = yMenton - largo;
     const vol = o.volumen * 0.075 * (0.7 + rnd() * 0.5) * ladoGrande;
@@ -142,7 +144,45 @@ export function geometriaMechones(h: MetricasCabeza, e: Esqueleto, o: OpcionesPe
     }
     geos.push(loft(anillos, { segmentos: 5, tapaFin: true }));
   }
+  geos.push(masaInterior(h, e, o, yOreja, yMenton, raiz, puntas));
   const g = mergeGeometries(geos);
   geos.forEach((x) => x.dispose());
+  return g;
+}
+
+// Capa interior por detrás de los mechones: rellena los huecos entre ellos (sin ella se ven el cuello y el fondo)
+// y da a la melena una silueta continua. Va un poco por dentro de los mechones y en un tono más oscuro (sombra interior).
+function masaInterior(h: MetricasCabeza, e: Esqueleto, o: OpcionesPelo, yOreja: number, yMenton: number, raiz: THREE.Color, puntas: THREE.Color) {
+  const yPunta = yMenton - o.largo * 0.97 + 0.05;
+  const vol = o.volumen * 0.075 * 0.85;
+  const cols = 18, a0 = 1.2, a1 = Math.PI * 2 - 1.2;
+  const filas: number[] = [];
+  for (let y = yOreja + 0.03; y > yPunta; y -= 0.03) filas.push(y);
+  filas.push(yPunta);
+  const punto = (a: number, y: number) => {
+    const rCab = y > yMenton - 0.02 ? radioCabeza(h, a, Math.max(y, h.centro.y - h.ry * 0.95)) * 1.06 : 0;
+    const rCue = y < e.baseCuello + 0.03 ? radioTorso(e, a, y) + 0.012 : 0.05;
+    const volY = vol * suave(yOreja, yMenton - 0.03, y) * (1 - 0.35 * suave(yMenton - 0.15, yPunta, y));
+    const r = Math.max(rCab, rCue) + volY * 0.6;
+    return new THREE.Vector3(h.centro.x + Math.sin(a) * r, y, h.centro.z + Math.cos(a) * r);
+  };
+  const pos: number[] = [], col: number[] = [];
+  const sombra = raiz.clone().multiplyScalar(0.7);
+  for (let i = 0; i < filas.length - 1; i++) {
+    const u = i / (filas.length - 1);
+    const c = sombra.clone().lerp(puntas.clone().multiplyScalar(0.75), Math.pow(u, 1.6));
+    for (let k = 0; k < cols; k++) {
+      // El borde inferior se recorta en picos para que no parezca una cortina
+      const aA = a0 + ((a1 - a0) * k) / cols, aB = a0 + ((a1 - a0) * (k + 1)) / cols;
+      const yBajo = i === filas.length - 2 ? filas[i + 1] + (k % 2 ? 0.03 : 0) : filas[i + 1];
+      const p1 = punto(aA, filas[i]), p2 = punto(aB, filas[i]), p3 = punto(aA, yBajo), p4 = punto(aB, i === filas.length - 2 ? filas[i + 1] + ((k + 1) % 2 ? 0.03 : 0) : filas[i + 1]);
+      pos.push(...p1.toArray(), ...p3.toArray(), ...p2.toArray(), ...p2.toArray(), ...p3.toArray(), ...p4.toArray());
+      for (let j = 0; j < 6; j++) col.push(c.r, c.g, c.b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
   return g;
 }

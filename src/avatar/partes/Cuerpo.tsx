@@ -2,17 +2,15 @@
 // (hombro → codo → muñeca, cadera → rodilla → tobillo): en la fase 5 se animan girando esos grupos.
 import { useMemo, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { loft, segmento, type Anillo } from '../geo/loft';
+import { loft, segmento, facetas, type Anillo } from '../geo/loft';
+import { material, tipoTela, type TipoMaterial } from '../materiales';
 import type { Esqueleto } from '../cuerpo/esqueleto';
 import type { MetricasCabeza } from '../cara/geometria';
 
-export const materialPlano = (color: string, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
-  new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.82, metalness: 0, ...extra });
-
-function Malla({ g, color, extra }: { g: THREE.BufferGeometry; color: string; extra?: Partial<THREE.MeshStandardMaterialParameters> }) {
-  const clave = JSON.stringify(extra ?? {});
-  const m = useMemo(() => materialPlano(color, extra), [color, clave]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <mesh geometry={g} material={m} castShadow receiveShadow />;
+// Cada malla del cuerpo: geometría con facetas y material compartido por tipo y color
+function Malla({ g, color, tipo = 'piel' }: { g: THREE.BufferGeometry; color: string; tipo?: TipoMaterial }) {
+  const geo = useMemo(() => facetas(g), [g]);
+  return <mesh geometry={geo} material={material(tipo, color)} castShadow receiveShadow />;
 }
 
 export function Cuello({ h, e, piel }: { h: MetricasCabeza; e: Esqueleto; piel: string }) {
@@ -47,18 +45,21 @@ export function Brazo({ lado, e, piel, manga, hijos }: { lado: 1 | -1; e: Esquel
     const brazo = segmento(o, new THREE.Vector3(0, -b.largoBrazo, 0), [[0.043, 0.04], [0.04, 0.037], [0.035, 0.032], [0.032, 0.03]], { segmentos: 9 });
     const antebrazo = segmento(o, new THREE.Vector3(0, -b.largoAntebrazo, 0), [[0.031, 0.03], [0.03, 0.027], [0.025, 0.021], [0.019, 0.016]], { segmentos: 9 });
     const hombro = new THREE.IcosahedronGeometry(0.041, 1);
+    // Rótula del codo: tapa la junta entre brazo y antebrazo (sin ella se ve una rendija de fondo)
+    const codo = new THREE.IcosahedronGeometry(0.031, 1);
     const mangaB = segmento(o, new THREE.Vector3(0, -b.largoBrazo, 0), [[0.05, 0.047], [0.047, 0.044], [0.042, 0.039], [0.039, 0.037]], { segmentos: 9 });
     const mangaA = segmento(o, new THREE.Vector3(0, -b.largoAntebrazo + 0.012, 0), [[0.038, 0.037], [0.037, 0.034], [0.033, 0.03], [0.03, 0.028]], { segmentos: 9 });
-    return { brazo, antebrazo, hombro, mano: geometriaMano(), mangaB, mangaA };
+    return { brazo, antebrazo, hombro, codo, mano: geometriaMano(), mangaB, mangaA };
   }, [b]);
   return (
     <group position={b.hombro} rotation={[0, 0, lado * b.apertura]} name={`hombro-${lado}`}>
-      <Malla g={geo.hombro} color={manga ?? piel} />
+      <Malla g={geo.hombro} color={manga ?? piel} tipo={manga ? tipoTela(manga) : 'piel'} />
       <Malla g={geo.brazo} color={piel} />
-      {manga && <Malla g={geo.mangaB} color={manga} />}
+      {manga && <Malla g={geo.mangaB} color={manga} tipo={tipoTela(manga)} />}
       <group position={[0, -b.largoBrazo, 0]} rotation={[-0.1, 0, -lado * 0.03]} name={`codo-${lado}`}>
+        <Malla g={geo.codo} color={manga ?? piel} tipo={manga ? tipoTela(manga) : 'piel'} />
         <Malla g={geo.antebrazo} color={piel} />
-        {manga && <Malla g={geo.mangaA} color={manga} />}
+        {manga && <Malla g={geo.mangaA} color={manga} tipo={tipoTela(manga)} />}
         <group position={[0, -b.largoAntebrazo, 0]} rotation={[0, lado * 0.15, 0]} name={`muneca-${lado}`}>
           {geo.mano.map((g, i) => <Malla key={i} g={g} color={piel} />)}
           {hijos}
@@ -90,13 +91,13 @@ export function Pierna({ lado, e, piel, pernera, zapato }: { lado: 1 | -1; e: Es
   return (
     <group position={p.cadera} name={`cadera-${lado}`}>
       <Malla g={geo.muslo} color={piel} />
-      {pernera && <Malla g={geo.perneraM} color={pernera.color} />}
+      {pernera && <Malla g={geo.perneraM} color={pernera.color} tipo={tipoTela(pernera.color)} />}
       <group position={[0, -p.largoMuslo, 0.004]} name={`rodilla-${lado}`}>
         <Malla g={geo.gemelo} color={piel} />
-        {pernera && <Malla g={geo.perneraG} color={pernera.color} />}
+        {pernera && <Malla g={geo.perneraG} color={pernera.color} tipo={tipoTela(pernera.color)} />}
         <group position={[0, -p.largoGemelo, -0.008]} name={`tobillo-${lado}`}>
           <Malla g={geo.pie} color={piel} />
-          {zapato && <Malla g={geo.calzado} color={zapato} extra={{ roughness: 0.45 }} />}
+          {zapato && <Malla g={geo.calzado} color={zapato} tipo="calzado" />}
         </group>
       </group>
     </group>

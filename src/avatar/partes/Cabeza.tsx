@@ -4,24 +4,26 @@ import * as THREE from 'three';
 import type { MedidaCara } from '../medir';
 import { procesarCara, type AjustesCara, type CaraProcesada } from '../cara/procesar';
 import { geometriaCara, geometriaCraneo, geometriaOjo, type OpcionesColor } from '../cara/geometria';
+import { facetas } from '../geo/loft';
+import { material } from '../materiales';
 import { PARPADO_SUP_D, PARPADO_INF_D, PARPADO_SUP_I, PARPADO_INF_I } from '../cara/topologia';
 
-const matPlano = (extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.78, metalness: 0, ...extra });
 
 export function Cara({ m, c, color, malla }: { m: MedidaCara; c: CaraProcesada; color: OpcionesColor; malla: boolean }) {
   const g = useMemo(() => geometriaCara(m, c, color), [m, c, color]);
-  const mat = useMemo(() => matPlano(), []);
+  // Grupo 0 (piel y rasgos) y grupo 1 (labios). Los colores vienen de la foto: el material va en blanco.
+  const mats = useMemo(() => [material('piel'), material('labios')], []);
   return (
     <group>
-      <mesh geometry={g} material={mat} castShadow receiveShadow />
+      <mesh geometry={g} material={mats} castShadow receiveShadow />
       {malla && <lineSegments><wireframeGeometry args={[g]} /><lineBasicMaterial color="#6D1A36" transparent opacity={0.35} /></lineSegments>}
     </group>
   );
 }
 
 export function Craneo({ c, piel }: { c: CaraProcesada; piel: string }) {
-  const g = useMemo(() => geometriaCraneo(c), [c]);
-  return <mesh geometry={g} castShadow receiveShadow><meshStandardMaterial color={piel} flatShading roughness={0.8} /></mesh>;
+  const g = useMemo(() => facetas(geometriaCraneo(c), 0.035), [c]);
+  return <mesh geometry={g} material={material('piel', piel)} castShadow receiveShadow />;
 }
 
 export function Ojos({ c, iris }: { c: CaraProcesada; iris: string }) {
@@ -43,11 +45,11 @@ export function useCaraProcesada(m: MedidaCara | null, a: AjustesCara) {
   return useMemo(() => (m ? procesarCara(m, a) : null), [m, a]);
 }
 
-export function Cabeza({ m, c, color, malla }: { m: MedidaCara; c: CaraProcesada; color: OpcionesColor; malla: boolean }) {
+export function Cabeza({ m, c, color, malla, piel }: { m: MedidaCara; c: CaraProcesada; color: OpcionesColor; malla: boolean; piel: string }) {
   return (
     <group>
       <Cara m={m} c={c} color={color} malla={malla} />
-      <Craneo c={c} piel={color.piel} />
+      <Craneo c={c} piel={piel} />
       <Ojos c={c} iris={m.colores.iris} />
     </group>
   );

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { MetricasCabeza } from '../cara/geometria';
 import { seccionA, type Esqueleto } from '../cuerpo/esqueleto';
+import { material } from '../materiales';
 
 export type OpcionesAccesorios = { aros: boolean; collar: boolean; metal: 'oro' | 'plata' };
 export const ACCESORIOS_INICIAL: OpcionesAccesorios = { aros: true, collar: true, metal: 'plata' };
@@ -18,7 +19,7 @@ function estrella(r: number) {
 }
 
 export function Accesorios({ h, e, o }: { h: MetricasCabeza; e: Esqueleto; o: OpcionesAccesorios }) {
-  const metal = useMemo(() => new THREE.MeshStandardMaterial({ color: o.metal === 'oro' ? '#e2b85a' : '#d9dce2', metalness: 1, roughness: 0.25, flatShading: true }), [o.metal]);
+  const metal = material('metal', o.metal === 'oro' ? '#e2b85a' : '#e4e6ea');
   const aro = useMemo(() => new THREE.TorusGeometry(0.019, 0.0028, 6, 16), []);
   const cadena = useMemo(() => new THREE.TorusGeometry(0.062, 0.0012, 4, 28), []);
   const colgante = useMemo(() => estrella(0.011), []);
