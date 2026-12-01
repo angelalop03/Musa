@@ -25,5 +25,5 @@ Termina y prueba cada fase antes de pasar a la siguiente. Pregunta a Ángela ant
 - Móvil primero; barra inferior con Hoy · Armario · Probador · Maquillaje · Asesora.
 - Estética: blanco, tinta y burdeos `#6D1A36`; Bodoni Moda (títulos) + Inter (texto); modo oscuro; dibujos SVG propios.
 - Nunca expongas API keys en el frontend. `.env.local` en `.gitignore`.
-- El veredicto de color debe respetar las reglas de oro de `docs/01-perfil-de-color.md` y lo que Ángela ya ha comprobado: el caqui salvia le funciona con maquillaje rosado, y los azules y verdes muy saturados le restan protagonismo a los ojos.
+- El veredicto de color debe respetar las reglas de oro de `docs/01-perfil-de-color.md` y lo que Ángela ya ha comprobado: el caqui salvia le funciona con maquillaje rosado, los azules y verdes muy saturados le restan protagonismo a los ojos, y el violeta intenso (amatista, #7A219E) se los resalta.
 - La foto personal de `referencias/probador-colores.html` es privada: no la subas a ningún repositorio público.

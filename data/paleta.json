@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "colores": [
     {
       "nombre": "Negro",
@@ -56,6 +56,14 @@
       "cercaCara": true,
       "porque": "Su mejor color: profundo y casi complementario de sus ojos",
       "combina": "Negro, gris marengo, oro"
+    },
+    {
+      "nombre": "Violeta amatista",
+      "hex": "#7A219E",
+      "categoria": "especial",
+      "cercaCara": true,
+      "porque": "Comprobado por ti con un vestido violeta: hace que tus ojos gris azulado se vean más claros y luminosos",
+      "combina": "Negro, marino profundo, gris marengo; plata o tu collar dorado fino"
     },
     {
       "nombre": "Ciruela",
@@ -136,6 +144,14 @@
       "cercaCara": true,
       "porque": "Profundo y suave, armoniza con el pelo",
       "combina": "Blanco, rosa antiguo, oro"
+    },
+    {
+      "nombre": "Violeta profundo",
+      "hex": "#5A2D82",
+      "categoria": "elegante",
+      "cercaCara": true,
+      "porque": "La versión oscura de tu amatista: igual de favorecedora y más fácil para el día a día",
+      "combina": "Gris marengo, negro, blanco óptico"
     },
     {
       "nombre": "Esmeralda",

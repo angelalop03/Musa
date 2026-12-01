@@ -32,7 +32,7 @@ export const armarioInicial = (armarioJson.prendas as Prenda[]).map((p) => ({ ..
 export const joyas = armarioJson.joyas as Joya[];
 
 export const CATEGORIAS: { id: Categoria; nombre: string; texto: string }[] = [
-  { id: 'especial', nombre: 'Tu color estrella', texto: 'El que mejor te sienta: úsalo cerca de la cara siempre que puedas.' },
+  { id: 'especial', nombre: 'Tus colores estrella', texto: 'Los que mejor te sientan: úsalos cerca de la cara siempre que puedas.' },
   { id: 'neutro', nombre: 'Neutros', texto: 'La base del armario. Oscuros y fríos, o blanco óptico.' },
   { id: 'top', nombre: 'Para iluminar', texto: 'Ecos apagados de tus ojos: los aclaran sin competir.' },
   { id: 'elegante', nombre: 'Elegantes', texto: 'Profundos y sofisticados, para el día a día con glamour.' },

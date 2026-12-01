@@ -13,12 +13,36 @@
     "saturacion": "media-alta, no eléctrica"
   },
   "rasgos": [
-    { "rasgo": "piel", "hex": "#CFA285", "nota": "beige oliva claro-medio, se broncea" },
-    { "rasgo": "rubor", "hex": "#C98A78", "nota": "rosado, no coral" },
-    { "rasgo": "ojos", "hex": "#8FA6AA", "nota": "gris azulado con halo verde agua" },
-    { "rasgo": "labios", "hex": "#C27A76", "nota": "rosa natural" },
-    { "rasgo": "cabello", "hex": "#3A2A22", "nota": "castaño oscuro nivel 3-4" },
-    { "rasgo": "cejas", "hex": "#1E1815", "nota": "casi negras, rasgo estrella" }
+    {
+      "rasgo": "piel",
+      "hex": "#CFA285",
+      "nota": "beige oliva claro-medio, se broncea"
+    },
+    {
+      "rasgo": "rubor",
+      "hex": "#C98A78",
+      "nota": "rosado, no coral"
+    },
+    {
+      "rasgo": "ojos",
+      "hex": "#8FA6AA",
+      "nota": "gris azulado con halo verde agua"
+    },
+    {
+      "rasgo": "labios",
+      "hex": "#C27A76",
+      "nota": "rosa natural"
+    },
+    {
+      "rasgo": "cabello",
+      "hex": "#3A2A22",
+      "nota": "castaño oscuro nivel 3-4"
+    },
+    {
+      "rasgo": "cejas",
+      "hex": "#1E1815",
+      "nota": "casi negras, rasgo estrella"
+    }
   ],
   "rostro": "ovalado alargado, mandíbula definida, nariz recta, pecas, cuello largo",
   "reglas": [
@@ -32,10 +56,18 @@
   ],
   "comprobado_por_angela": [
     "El body caqui salvia le sienta bien con maquillaje rosado y aros plateados",
-    "El esmeralda, el zafiro y el cobalto le quitan protagonismo a sus ojos"
+    "El esmeralda, el zafiro y el cobalto le quitan protagonismo a sus ojos",
+    "El violeta intenso (tipo #7A219E) le resalta mucho los ojos: comprobado con un vestido violeta"
   ],
   "visagismo": {
-    "escotes": ["V", "pico", "corazón", "cuadrado", "halter", "cruzado"],
+    "escotes": [
+      "V",
+      "pico",
+      "corazón",
+      "cuadrado",
+      "halter",
+      "cruzado"
+    ],
     "pendientes": "aros medianos o grandes, gotas con anchura a la altura de la mandíbula; evitar largos y finos",
     "peinado": "volumen lateral, ondas grandes, flequillo cortina; evitar liso pegado con raya al medio",
     "cejas": "no adelgazarlas; peinar y fijar"
