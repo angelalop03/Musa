@@ -76,3 +76,16 @@ export function segmento(desde: THREE.Vector3, hasta: THREE.Vector3, radios: [nu
   const anillos: Anillo[] = radios.map(([rx, rz], i) => ({ c: desde.clone().addScaledVector(dir, (L * i) / (radios.length - 1)), rx, rz, ejeX, ejeZ }));
   return loft(anillos, o);
 }
+
+// Orienta cada triángulo de una malla sin índices para que mire hacia fuera desde un punto interior
+// (las cáscaras deformadas, como el cráneo o el casco del pelo, no conservan el sentido del icosaedro).
+export function orientarFuera(pos: number[] | Float32Array, centro: THREE.Vector3) {
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let i = 0; i < pos.length; i += 9) {
+    a.fromArray(pos, i); b.fromArray(pos, i + 3); c.fromArray(pos, i + 6);
+    n.subVectors(b, a).cross(c.clone().sub(a));
+    const m = a.clone().add(b).add(c).multiplyScalar(1 / 3).sub(centro);
+    if (n.dot(m) < 0) for (let k = 0; k < 3; k++) { const t = pos[i + 3 + k]; pos[i + 3 + k] = pos[i + 6 + k]; pos[i + 6 + k] = t; }
+  }
+  return pos;
+}

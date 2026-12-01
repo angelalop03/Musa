@@ -20,17 +20,18 @@ type Estado = {
   modoColor: ModoColor;
   contraste: number;
   verMalla: boolean;
+  sinPelo: boolean;
   cargar: () => Promise<void>;
   fijarMedida: (m: MedidaCara, foto: string) => void;
   ajustar: (a: Partial<AjustesCara>) => void;
   vestir: <K extends 'pelo' | 'ropa' | 'accesorios'>(parte: K, p: Partial<Look[K]>) => void;
   fijarAltura: (a: number) => void;
-  set: (p: Partial<Pick<Estado, 'modoColor' | 'contraste' | 'verMalla'>>) => void;
+  set: (p: Partial<Pick<Estado, 'modoColor' | 'contraste' | 'verMalla' | 'sinPelo'>>) => void;
   borrar: () => void;
 };
 
 export const useAvatar = create<Estado>((set, get) => ({
-  cargado: false, medida: null, foto: null, ajustes: AJUSTES_INICIALES, look: LOOK_INICIAL, modoColor: 'foto', contraste: 0.45, verMalla: false,
+  cargado: false, medida: null, foto: null, ajustes: AJUSTES_INICIALES, look: LOOK_INICIAL, modoColor: 'foto', contraste: 0.45, verMalla: false, sinPelo: false,
   cargar: async () => {
     if (get().cargado) return;
     const [medida, foto, ajustes, look] = await Promise.all([leer<MedidaCara>('avatar-medida'), leer<string>('avatar-foto'), leer<AjustesCara>('avatar-ajustes'), leer<Look>('avatar-look')]);

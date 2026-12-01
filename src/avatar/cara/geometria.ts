@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { MedidaCara } from '../medir';
 import type { CaraProcesada } from './procesar';
+import { orientarFuera } from '../geo/loft';
 import { TRIANGULOS, OVALO, clasificar, type Region } from './topologia';
 
 export type ModoColor = 'foto' | 'paleta';
@@ -66,6 +67,20 @@ export function metricasCabeza(c: CaraProcesada) {
 }
 export type MetricasCabeza = ReturnType<typeof metricasCabeza>;
 
+// Forma del cráneo a partir de una dirección (ux, uy, uz) de la esfera unidad. La usan el cráneo y el casco del pelo.
+// Bóveda: por arriba la sección horizontal es más llena que la de un elipsoide (cráneo redondo, no huevo);
+// por abajo y por detrás la nuca se recoge hacia el cuello.
+type FormaCraneo = { centro: THREE.Vector3; rx: number; ry: number; rzAtras: number; rzDelante: number };
+export function puntoCraneo(h: FormaCraneo, ux: number, uy: number, uz: number, k = 1, extraDelante = 0) {
+  const lleno = uy > 0 ? Math.min(1.18, Math.pow(Math.max(0.05, 1 - uy * uy), -0.14)) : 1;
+  const nuca = uy < 0 && uz < 0 ? 1 - 0.42 * uy * uy : 1;
+  return new THREE.Vector3(
+    h.centro.x + ux * h.rx * k * lleno * (uy < 0 ? 1 - 0.25 * uy * uy : 1),
+    h.centro.y + uy * h.ry * k,
+    h.centro.z + uz * lleno * nuca * (uz > 0 ? h.rzDelante + extraDelante : h.rzAtras * k),
+  );
+}
+
 export function geometriaCraneo(c: CaraProcesada) {
   const p = c.p;
   const { ovalo, centro, rx, ry, rzAtras, rzDelante } = metricasCabeza(c);
@@ -81,7 +96,7 @@ export function geometriaCraneo(c: CaraProcesada) {
   };
   for (let i = 0; i < pp.count; i++) {
     const ux = pp.getX(i), uy = pp.getY(i), uz = pp.getZ(i);
-    const v = new THREE.Vector3(centro.x + ux * rx * (uy < 0 ? 1 - 0.25 * uy * uy : 1), centro.y + uy * ry, centro.z + uz * (uz > 0 ? rzDelante : rzAtras));
+    const v = puntoCraneo({ centro, rx, ry, rzAtras, rzDelante }, ux, uy, uz);
     // Detrás de la cara: se esconde unos milímetros por detrás del punto de la cara más cercano
     if (uz > -0.2 && dentro(v.x, v.y)) {
       let mejor = p[0], dd = Infinity;
@@ -92,12 +107,9 @@ export function geometriaCraneo(c: CaraProcesada) {
     }
     pp.setXYZ(i, v.x, v.y, v.z);
   }
-  // El icosaedro de three.js gira sus triángulos hacia dentro para este uso: se invierten para que se vean desde fuera
-  for (let i = 0; i < pp.count; i += 3) {
-    const x = pp.getX(i + 1), y = pp.getY(i + 1), z = pp.getZ(i + 1);
-    pp.setXYZ(i + 1, pp.getX(i + 2), pp.getY(i + 2), pp.getZ(i + 2));
-    pp.setXYZ(i + 2, x, y, z);
-  }
+  // Cada triángulo mira hacia fuera desde el centro de la cabeza
+  orientarFuera(pp.array as Float32Array, centro);
+  pp.needsUpdate = true;
   g.computeVertexNormals();
   return g;
 }

@@ -2,8 +2,8 @@
 // que nacen en la raya, rodean la cabeza y caen con volumen tipo blowout, ondas grandes y puntas curvadas.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { loft, type Anillo } from '../geo/loft';
-import type { MetricasCabeza } from '../cara/geometria';
+import { loft, orientarFuera, type Anillo } from '../geo/loft';
+import { puntoCraneo, type MetricasCabeza } from '../cara/geometria';
 import { radioTorso, type Esqueleto } from '../cuerpo/esqueleto';
 
 export type OpcionesPelo = {
@@ -21,8 +21,12 @@ const suave = (a: number, b: number, x: number) => { const t = Math.min(1, Math.
 
 // Punto de la superficie del cráneo en un ángulo (desde el frente, alrededor del eje vertical) y una altura
 function enCabeza(h: MetricasCabeza, a: number, y: number, k = 1) {
-  const f = Math.sqrt(Math.max(0.02, 1 - ((y - h.centro.y) / h.ry) ** 2));
-  const rz = Math.cos(a) > 0 ? Math.max(h.rzDelante, 0.06) : h.rzAtras;
+  // Misma bóveda que el cráneo (puntoCraneo): más llena por arriba, nuca recogida por detrás
+  const uy = (y - h.centro.y) / h.ry;
+  const lleno = uy > 0 ? Math.min(1.18, Math.pow(Math.max(0.05, 1 - uy * uy), -0.14)) : 1;
+  const nuca = uy < 0 && Math.cos(a) < 0 ? 1 - 0.42 * uy * uy : 1;
+  const f = Math.sqrt(Math.max(0.02, 1 - uy ** 2)) * lleno;
+  const rz = (Math.cos(a) > 0 ? Math.max(h.rzDelante, 0.06) : h.rzAtras) * nuca;
   return new THREE.Vector3(h.centro.x + Math.sin(a) * h.rx * f * k, y, h.centro.z + Math.cos(a) * rz * f * k);
 }
 const radioCabeza = (h: MetricasCabeza, a: number, y: number) => { const p = enCabeza(h, a, y); return Math.hypot(p.x - h.centro.x, p.z - h.centro.z); };
@@ -52,7 +56,7 @@ export function geometriaCasco(h: MetricasCabeza) {
     for (let j = 0; j < 3; j++) {
       const ux = p.getX(i + j), y = p.getY(i + j), z = p.getZ(i + j);
       uy += y / 3; uz += z / 3;
-      v[j].set(h.centro.x + ux * h.rx * 1.045, h.centro.y + y * h.ry * 1.04, h.centro.z + z * (z > 0 ? h.rzDelante + 0.006 : h.rzAtras * 1.04));
+      v[j].copy(puntoCraneo(h, ux, y, z, 1.045, 0.006));
     }
     const cx = (v[0].x + v[1].x + v[2].x) / 3, cy = (v[0].y + v[1].y + v[2].y) / 3;
     // Por detrás llega a la nuca; por delante, hasta la línea del pelo (un pelín por encima)
@@ -61,8 +65,7 @@ export function geometriaCasco(h: MetricasCabeza) {
     if (ok) keep.push(...v.flatMap((w) => [w.x, w.y, w.z]));
   }
   const out = new THREE.BufferGeometry();
-  // El icosaedro está orientado hacia dentro: se invierte cada triángulo
-  for (let i = 0; i < keep.length; i += 9) for (let k = 0; k < 3; k++) { const t = keep[i + 3 + k]; keep[i + 3 + k] = keep[i + 6 + k]; keep[i + 6 + k] = t; }
+  orientarFuera(keep, h.centro);
   out.setAttribute('position', new THREE.Float32BufferAttribute(keep, 3));
   out.computeVertexNormals();
   return out;
@@ -91,11 +94,13 @@ export function geometriaMechones(h: MetricasCabeza, e: Esqueleto, o: OpcionesPe
 
     // Raíz sobre la raya: de la frente (delante) a la coronilla (detrás)
     const elev = delante ? 1.0 + rnd() * 0.5 : 1.45 + rnd() * 0.75;
-    const sagital = (k: number) => new THREE.Vector3(h.centro.x + o.raya + lado * 0.004, h.centro.y + h.ry * Math.sin(elev) * k, h.centro.z + Math.cos(elev) * (Math.cos(elev) > 0 ? Math.max(h.rzDelante, 0.06) : h.rzAtras) * k);
+    // Sobre la misma bóveda que el cráneo, un pelín por dentro del casco
+    const sagital = (k: number) => { const q = puntoCraneo(h, 0, Math.sin(elev), Math.cos(elev), k); q.x = h.centro.x + o.raya + lado * 0.004; return q; };
     const ctrl: THREE.Vector3[] = [
       sagital(0.98),
-      enCabeza(h, a0 * 0.35, h.centro.y + h.ry * (delante ? 0.86 : 0.8), 1.045),
-      enCabeza(h, a0 * 0.8, h.centro.y + h.ry * 0.5, 1.08),
+      // Los de atrás bajan directos desde la coronilla (si pasaran por el lateral delantero harían «orejas»)
+      enCabeza(h, a0 * (delante ? 0.35 : 0.85), h.centro.y + h.ry * (delante ? 0.86 : 0.8), 1.045),
+      enCabeza(h, a0 * (delante ? 0.8 : 0.95), h.centro.y + h.ry * 0.5, 1.08),
       enCabeza(h, a0, yOreja + 0.02, 1.1 + vol * 3),
     ];
     for (let y = yOreja - 0.03; y >= yPunta; y -= 0.032) {

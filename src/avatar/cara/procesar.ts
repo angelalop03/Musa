@@ -59,7 +59,8 @@ export function procesarCara(m: MedidaCara, a: AjustesCara): CaraProcesada {
   // Inclinación (pitch): MediaPipe tiende a llevar el mentón hacia atrás; se endereza hasta el perfil indicado
   const vert = p[P.frente].clone().sub(p[P.menton]);
   const pitch = Math.atan2(vert.z, vert.y) - THREE.MathUtils.degToRad(a.perfil ?? 6);
-  const qp = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), pitch);
+  // Girar alrededor de X un ángulo θ suma θ a atan2(z, y): para llegar al perfil hay que girar −pitch
+  const qp = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -pitch);
   p.forEach((v) => v.applyQuaternion(qp));
   const nas = p[P.nasion].clone();
   p.forEach((v) => v.sub(nas));

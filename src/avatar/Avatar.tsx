@@ -19,7 +19,7 @@ export function useEsqueleto(c: CaraProcesada | null, altura: number) {
   }, [c, altura]);
 }
 
-export function Avatar({ m, c, color, look, malla = false }: { m: MedidaCara; c: CaraProcesada; color: OpcionesColor; look: Look; malla?: boolean }) {
+export function Avatar({ m, c, color, look, malla = false, sinPelo = false }: { m: MedidaCara; c: CaraProcesada; color: OpcionesColor; look: Look; malla?: boolean; sinPelo?: boolean }) {
   const esq = useEsqueleto(c, look.altura)!;
   const { h, e } = esq;
   const piel = m.colores.piel;
@@ -29,7 +29,7 @@ export function Avatar({ m, c, color, look, malla = false }: { m: MedidaCara; c:
   return (
     <group name="avatar">
       <Cabeza m={m} c={c} color={color} malla={malla} />
-      <Pelo h={h} e={e} o={look.pelo} />
+      {!sinPelo && <Pelo h={h} e={e} o={look.pelo} />}
       <Cuello h={h} e={e} piel={piel} />
       <Torso e={e} piel={piel} />
       <Brazo lado={-1} e={e} piel={piel} manga={manga} />

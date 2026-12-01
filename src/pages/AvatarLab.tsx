@@ -64,12 +64,13 @@ export default function AvatarLab() {
       {s.medida && c && color && prF && pr3 && esq && (
         <>
           <section className="escenario cara" style={{ height: encuadre === 'cuerpo' ? 'min(78vh, 720px)' : 'min(62vh, 560px)' }}>
-            <div className="avatar-lienzo"><Escena key={encuadre} ref={escena} suelo={esq.e.suelo} {...(encuadre === 'cuerpo' ? { objetivo: [0, esq.e.suelo + L.altura * 0.5, -0.05] as [number, number, number], distancia: 4.7 } : {})}><Avatar m={s.medida} c={c} color={color} look={L} malla={s.verMalla} /></Escena></div>
+            <div className="avatar-lienzo"><Escena key={encuadre} ref={escena} suelo={esq.e.suelo} {...(encuadre === 'cuerpo' ? { objetivo: [0, esq.e.suelo + L.altura * 0.5, -0.05] as [number, number, number], distancia: 4.7 } : {})}><Avatar m={s.medida} c={c} color={color} look={L} malla={s.verMalla} sinPelo={s.sinPelo} /></Escena></div>
             <div className="escenario-top">
               <div className="seg mini"><button aria-pressed={encuadre === 'cuerpo'} onClick={() => setEncuadre('cuerpo')}>Cuerpo</button><button aria-pressed={encuadre === 'cabeza'} onClick={() => setEncuadre('cabeza')}>Cabeza</button></div>
               <div className="seg mini"><button aria-pressed={s.modoColor === 'foto'} onClick={() => s.set({ modoColor: 'foto' })}>Color foto</button><button aria-pressed={s.modoColor === 'paleta'} onClick={() => s.set({ modoColor: 'paleta' })}>Paleta</button></div>
               <span className="sp" />
               
+              <button className="chip vidrio" aria-pressed={s.sinPelo} onClick={() => s.set({ sinPelo: !s.sinPelo })}>Sin pelo</button>
               <button className="chip vidrio" aria-pressed={s.verMalla} onClick={() => s.set({ verMalla: !s.verMalla })}>Malla</button>
             </div>
             <div className="escenario-pie" style={{ pointerEvents: 'auto' }}><div className="seg mini" style={{ alignSelf: 'flex-start', marginBottom: 8 }}>{([['Frente', 0], ['¾', 35], ['Perfil', 90], ['Detrás', 180]] as const).map(([t, g]) => <button key={t} onClick={() => escena.current?.vista(g)}>{t}</button>)}</div><span className="small" style={{ color: 'inherit', opacity: 0.75 }}>{TRIANGULOS.length} triángulos en la cara · giro corregido {c.giro.yaw.toFixed(1)}° · inclinación {c.giro.roll.toFixed(1)}° · cabeceo {c.giro.pitch.toFixed(1)}°</span></div>
