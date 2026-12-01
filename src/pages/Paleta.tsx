@@ -10,7 +10,7 @@ export default function Paleta() {
   };
   return (
     <div>
-      <Cabecera volver titulo="Mi paleta" lede="Toca un color para ver por qué te favorece y con qué combinarlo. Desde el detalle puedes copiar el HEX." />
+      <Cabecera volver kicker="Invierno Profundo" titulo="Mi paleta" lede="Toca un color para ver por qué te favorece y con qué combinarlo. Desde el detalle puedes copiar el HEX." />
       {CATEGORIAS.map((cat) => {
         const cs = paleta.colores.filter((c) => c.categoria === cat.id);
         if (!cs.length) return null;

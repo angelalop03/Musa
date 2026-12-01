@@ -28,7 +28,7 @@ export default function Armario() {
 
   return (
     <div>
-      <Cabecera titulo="Armario" lede="Tus prendas con su semáforo de color." />
+      <Cabecera kicker="Tu lookbook" titulo="Tu armario" lede="Tus prendas con su semáforo de color." />
       <div className="resumen" aria-label="Resumen del semáforo">
         <span><b style={{ color: 'var(--ink)' }}>{armario.filter((p) => p.estado === 'tengo').length}</b> prendas</span>
         <span><i className="sema ok" />{armario.filter((p) => p.veredicto === 'ok').length} te favorecen</span>

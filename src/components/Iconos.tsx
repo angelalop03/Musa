@@ -25,6 +25,9 @@ const P = {
   peine: 'M4 8h16v3H4zM6 11v8M9 11v8M12 11v8M15 11v8M18 11v8',
   flecha: 'M5 12h14M13 6l6 6l-6 6',
   casa: 'M4 11l8-7l8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5',
+  olor: 'M9.5 3h5v3h-5zM8 6h8l1.5 3h-11zM6.5 9h11v11a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1zM12 13v4',
+  pelo: 'M7 3c-2.5 4 2.5 6 0 10s2.5 6 0 8M12 3c-2.5 4 2.5 6 0 10s2.5 6 0 8M17 3c-2.5 4 2.5 6 0 10s2.5 6 0 8',
+  chispa: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8l1.8.7l-1.8.7L19 21l-.7-1.8l-1.8-.7l1.8-.7z',
 };
 export type NombreIcono = keyof typeof P;
 

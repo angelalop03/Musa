@@ -30,7 +30,7 @@ export default function Perfil() {
 
   return (
     <div>
-      <Cabecera volver titulo="Mi perfil" lede={`Diagnóstico v${perfil.version} · ${perfil.fecha.split('-').reverse().join('/')}`} />
+      <Cabecera volver kicker="Tu diagnóstico" titulo="Mi perfil" lede={`Diagnóstico v${perfil.version} · ${perfil.fecha.split('-').reverse().join('/')}`} />
 
       <section className="hero">
         <span className="kicker">Tu estación</span>

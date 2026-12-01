@@ -63,7 +63,7 @@ export default function Pelo() {
   const [vista, setVista] = useGuardado<'ondas' | 'color'>('pelo-vista', 'ondas');
   return (
     <div>
-      <Cabecera volver titulo="Pelo" lede="Tu blowout de ondas, que aguante todo el día. Y los tonos y peinados que te favorecen." />
+      <Cabecera volver kicker="Ondas que duran" titulo="Tu pelo" lede="Tu blowout de ondas, que aguante todo el día. Y los tonos y peinados que te favorecen." />
       <div className="seg full" style={{ marginTop: 14 }}>
         <button aria-pressed={vista === 'ondas'} onClick={() => setVista('ondas')}>Ondas que duran</button>
         <button aria-pressed={vista === 'color'} onClick={() => setVista('color')}>Color y corte</button>

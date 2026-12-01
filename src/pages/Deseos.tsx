@@ -35,7 +35,7 @@ export default function Deseos() {
 
   return (
     <div>
-      <Cabecera volver titulo="Lista de deseos" lede="Lo que te estás pensando comprar, con su veredicto. Añade cosas desde «De compras»." />
+      <Cabecera volver kicker="Lo que te estás pensando" titulo="Lista de deseos" lede="Lo que te estás pensando comprar, con su veredicto. Añade cosas desde «De compras»." />
       <div className="row" style={{ marginTop: 14 }}>
         <a className="btn wine" href="#/compras"><Icono n="camara" size={18} /> Foto de una prenda</a>
         <a className="btn ghost" href="#/compras?modo=ref">Referencia o enlace</a>

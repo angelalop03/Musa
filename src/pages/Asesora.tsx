@@ -34,7 +34,7 @@ export default function Asesora() {
 
   return (
     <div>
-      <Cabecera titulo="Tu asesora" lede="Pregúntale sobre ropa, colores, maquillaje, pelo, olor o accesorios. Conoce tu perfil, tu paleta, tu neceser, tu armario y tus productos de pelo y olor." />
+      <Cabecera kicker="Pregunta lo que quieras" titulo="Tu asesora" lede="Pregúntale sobre ropa, colores, maquillaje, pelo, olor o accesorios. Conoce tu perfil, tu paleta, tu neceser, tu armario y tus productos de pelo y olor." />
       <p className="small" style={{ marginTop: 6 }}>{usados} de {LIMITE_DIARIO} consultas al día · IA gratuita (Gemini). Las fotos que envíes pasan por Google: mejor prendas y productos que tu cara.</p>
 
       <section className="chat" aria-live="polite">

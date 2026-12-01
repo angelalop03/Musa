@@ -39,7 +39,7 @@ export default function Olor() {
 
   return (
     <div>
-      <Cabecera volver titulo="Olor" lede="Que tu coco y cacao duren de la mañana a la noche." />
+      <Cabecera volver kicker="Coco y cacao" titulo="Tu olor" lede="Que tu coco y cacao duren de la mañana a la noche." />
 
       <section className="olor-hero">
         <span className="nota coco">coco</span>

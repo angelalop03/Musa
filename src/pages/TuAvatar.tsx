@@ -18,7 +18,7 @@ export default function TuAvatar() {
   const cambiar = (p: Partial<ColoresAvatar>) => set({ ...c, ...p });
   return (
     <div>
-      <Cabecera volver titulo="Tu avatar" lede="Tu retrato ilustrado. Es el que se prueba los colores en el Probador y el que se maquilla contigo. Ajusta sus colores para que se parezca a ti." />
+      <Cabecera volver kicker="Tu retrato" titulo="Tu avatar" lede="Tu retrato ilustrado. Es el que se prueba los colores en el Probador y el que se maquilla contigo. Ajusta sus colores para que se parezca a ti." />
 
       <section className="escenario cara" style={{ height: 'min(66vh, 600px)' }}>
         <div className="retrato-lienzo" style={{ paddingTop: 12 }}><Retrato encuadre="busto" prenda="chaqueta" colorPrenda="#2F4A7A" /></div>

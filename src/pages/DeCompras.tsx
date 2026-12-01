@@ -59,7 +59,7 @@ export default function DeCompras() {
 
   return (
     <div>
-      <Cabecera volver titulo="De compras" lede="Te digo si una prenda te favorece según tu colorimetría antes de pasar por caja." />
+      <Cabecera volver kicker="Antes de pagar" titulo="¿Me lo compro?" lede="Te digo si una prenda te favorece según tu colorimetría antes de pasar por caja." />
 
       <div className="pason hecho"><i>1</i><b>¿Qué es?</b></div>
       <div className="chips">

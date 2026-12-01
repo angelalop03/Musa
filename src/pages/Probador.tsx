@@ -51,7 +51,7 @@ export default function Probador() {
   const q = new URLSearchParams(location.hash.split('?')[1]).get('c');
   const [hex, setHex] = useState(q && hexValido('#' + q) ? '#' + q.toUpperCase() : '#6D1A36');
   const [pin, setPin] = useState<string | null>(null);
-  const [vista, setVista] = useGuardado<'3d' | 'foto'>('probador-vista', '3d');
+  const [vista, setVista] = useGuardado<'avatar' | 'foto'>('probador-vista2', 'avatar');
   const [prenda, setPrenda] = useGuardado<Prenda>('probador-prenda2', 'v');
   const [tejido, setTejido] = useState<Tejido>('saten');
   const [metal, setMetal] = useState<Metal>('plata');
@@ -86,12 +86,12 @@ export default function Probador() {
 
   return (
     <div>
-      <Cabecera titulo="Probador" lede="Pruébate cualquier color junto a tu cara, de pecho para arriba. Fíjate en cómo cambian tu piel y tus ojos." />
+      <Cabecera kicker="Color junto a tu cara" titulo="El probador" lede="Pruébate cualquier color junto a tu cara, de pecho para arriba. Fíjate en cómo cambian tu piel y tus ojos." />
 
       <section className="escenario" style={{ background: fondo }}>
         <div className="escenario-top">
           <div className="seg mini" role="group" aria-label="Vista">
-            <button aria-pressed={vista === '3d'} onClick={() => setVista('3d')}>Avatar</button>
+            <button aria-pressed={vista === 'avatar'} onClick={() => setVista('avatar')}>Avatar</button>
             <button aria-pressed={vista === 'foto'} onClick={() => setVista('foto')}>Mi foto</button>
           </div>
           <span className="sp" />
@@ -101,7 +101,7 @@ export default function Probador() {
           {pin && <button className="chip vidrio" onClick={() => setPin(null)} aria-label="Quitar comparación"><Icono n="cerrar" size={16} /></button>}
         </div>
 
-        {vista === '3d' && (
+        {vista === 'avatar' && (
           <div className="retrato-lienzo"><Retrato encuadre="busto" prenda={prenda} colorPrenda={hex} tejido={tejido} metal={metal} labio={labio} titulo={`Tu avatar con ${nombre(hex)}`} /></div>
         )}
         {vista === 'foto' && (
@@ -128,7 +128,7 @@ export default function Probador() {
 
       <section><Veredicto hex={hex} v={v} /></section>
 
-      {vista === '3d' ? (
+      {vista === 'avatar' ? (
         <section className="ajustes">
           <Opciones etiqueta="Prenda" valor={prenda} onChange={setPrenda} opciones={[['v', 'En V'], ['redondo', 'Redondo'], ['camisa', 'Camisa'], ['chaqueta', 'Chaqueta']]} />
           <Opciones etiqueta="Tejido" valor={tejido} onChange={setTejido} opciones={[['mate', 'Mate'], ['saten', 'Satén'], ['terciopelo', 'Terciopelo']]} />

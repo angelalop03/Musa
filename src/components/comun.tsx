@@ -106,11 +106,15 @@ export function Cargando() {
   return <span className="cargando" aria-label="Cargando"><i /><i /><i /></span>;
 }
 
-export function Cabecera({ titulo, lede, volver }: { titulo: string; lede?: ReactNode; volver?: boolean }) {
+// Cabecera de cada pantalla: antetítulo opcional y título serif con la última palabra en cursiva
+export function Cabecera({ titulo, lede, volver, kicker }: { titulo: string; lede?: ReactNode; volver?: boolean; kicker?: string }) {
+  const palabras = titulo.split(' ');
+  const ultima = palabras.length > 1 ? palabras.pop() : null;
   return (
-    <header style={{ marginTop: 4 }}>
-      {volver && <a href="#/inicio" className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, textDecoration: 'none', marginBottom: 6 }}><Icono n="atras" size={16} /> Inicio</a>}
-      <h1>{titulo}</h1>
+    <header className="cabecera">
+      {volver && <a href="#/inicio" className="volver"><Icono n="atras" size={16} /> Inicio</a>}
+      {kicker && <span className="kicker">{kicker}</span>}
+      <h1 data-corto={titulo}>{palabras.join(' ')}{ultima && <> <em>{ultima}</em></>}</h1>
       {lede && <p className="lede">{lede}</p>}
     </header>
   );

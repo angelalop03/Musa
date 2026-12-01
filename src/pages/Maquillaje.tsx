@@ -3,18 +3,18 @@ import { RUTINAS, C, type Zona } from '../data/rutinas';
 import { VALORACION, comprasIniciales, type Producto } from '../data';
 import { useGuardado, id } from '../lib/db';
 import { useProductos } from '../lib/stores';
-import { Cara, DibujoProducto } from '../components/Dibujos';
+import { DibujoProducto } from '../components/Dibujos';
 import type { Producto as Prod } from '../data';
 import { Cabecera, Hoja, toast } from '../components/comun';
 import { Icono } from '../components/Iconos';
-import Retrato, { type Capa } from '../components/Retrato';
+import Retrato, { type Capa, type Llamada } from '../components/Retrato';
 type Vista = 'maquillate' | 'tocador';
 
 export default function Maquillaje() {
   const [vista, setVista] = useGuardado<Vista>('maq-vista3', 'maquillate');
   return (
     <div>
-      <Cabecera titulo="Maquillaje" lede="Tu avatar se maquilla contigo, paso a paso: la zona de cada paso late en tu cara para que sepas exactamente dónde va. En el tocador te pruebas tus productos." />
+      <Cabecera kicker="Belleza" titulo="Tu maquillaje" lede="Tu avatar se maquilla contigo, paso a paso: la zona de cada paso late en tu cara para que sepas exactamente dónde va. En el tocador te pruebas tus productos." />
       <div className="seg full" style={{ marginTop: 14 }}>
         <button aria-pressed={vista === 'maquillate'} onClick={() => setVista('maquillate')}>Maquíllate</button>
         <button aria-pressed={vista === 'tocador'} onClick={() => setVista('tocador')}>Tocador</button>
@@ -25,10 +25,16 @@ export default function Maquillaje() {
   );
 }
 
-const Escenario3D = ({ capas, labio, resalte, children }: { capas: Capa[]; labio?: string | null; resalte?: Zona[]; children?: React.ReactNode }) => (
+// Zonas que se señalan en la vista global, por orden de importancia, con su nombre corto
+const ZONA_NOMBRE: Partial<Record<Zona, string>> = {
+  lips: 'Labios', cheeks: 'Colorete', hollows: 'Bronceador', high: 'Iluminador', crease: 'Sombra', lids: 'Párpado', outerV: 'Esquina',
+  lashes: 'Máscara', upperLine: 'Línea', lower: 'Kohl', brows: 'Cejas', under: 'Corrector', inner: 'Lagrimal', nose: 'Nariz', temples: 'Sienes', jaw: 'Mandíbula',
+};
+
+const EscenarioCara = ({ capas, labio, resalte, llamadas, children }: { capas: Capa[]; labio?: string | null; resalte?: Zona[]; llamadas?: Llamada[]; children?: React.ReactNode }) => (
   <section className="escenario cara">
     {/* Tu avatar en primer plano: cada capa se pinta en su zona exacta y la del paso actual late */}
-    <div className="retrato-lienzo"><Retrato encuadre="cara" prenda="redondo" colorPrenda="#1C1A1E" maquillaje={capas} labio={labio ?? null} resalte={resalte ?? []} titulo="Tu avatar maquillado" /></div>
+    <div className="retrato-lienzo"><Retrato encuadre="cara" prenda="redondo" colorPrenda="#1C1A1E" maquillaje={capas} labio={labio ?? null} resalte={resalte ?? []} llamadas={llamadas} titulo="Tu avatar maquillado" /></div>
     {children}
   </section>
 );
@@ -77,6 +83,15 @@ function Maquillate() {
   const prod = (pid: string) => productos.find((x) => x.id === pid);
   const [modo, setModo] = useState<'global' | 'paso'>('global');
   const lookCompleto = useMemo<Capa[]>(() => r.pasos.flatMap((s) => s.z.filter(visible)), [r]);
+  // Etiquetas del look completo: cada zona con el producto de su último paso (el que queda a la vista)
+  const llamadas = useMemo<Llamada[]>(() => {
+    const porZona = new Map<Zona, string>();
+    r.pasos.forEach((s) => s.z.filter(visible).forEach(([z]) => {
+      const p = s.p.map((pid) => (pid.startsWith('~') ? pid.slice(1) : prod(pid)?.nombre)).find(Boolean);
+      if (ZONA_NOMBRE[z] && p) porZona.set(z, p);
+    }));
+    return (Object.keys(ZONA_NOMBRE) as Zona[]).filter((z) => porZona.has(z)).slice(0, 6).map((z) => ({ zona: z, titulo: ZONA_NOMBRE[z]!, sub: porZona.get(z) }));
+  }, [r, productos]); // eslint-disable-line react-hooks/exhaustive-deps
   const necesitas = useMemo(() => [...new Set(r.pasos.flatMap((s) => s.p))].map((pid) => (pid.startsWith('~') ? null : prod(pid))).filter(Boolean) as Prod[], [r, productos]); // eslint-disable-line react-hooks/exhaustive-deps
   const empezar = (k: number) => { setModo('paso'); ir(k); scrollTo({ top: 0, behavior: 'smooth' }); };
 
@@ -89,7 +104,7 @@ function Maquillate() {
   if (modo === 'global') return (
     <>
       {pestañas}
-      <Escenario3D capas={lookCompleto}>
+      <EscenarioCara capas={lookCompleto} llamadas={llamadas}>
         <div className="escenario-top">
           <span className="chip vidrio" style={{ cursor: 'default' }}>El look completo</span>
           <span className="sp" />
@@ -99,7 +114,7 @@ function Maquillate() {
           <span className="paso-num">{r.momento}</span>
           <span className="nombre-color" style={{ fontSize: 'clamp(26px, 8vw, 38px)' }}>{r.nombre}</span>
         </div>
-      </Escenario3D>
+      </EscenarioCara>
       <p className="lede" style={{ marginTop: 14 }}>{r.descripcion}</p>
       <button className="btn wine hecho-btn" style={{ width: '100%', marginTop: 14 }} onClick={() => empezar(hechos.length < r.pasos.length ? hechos.length : 0)}>
         {hechos.length && hechos.length < r.pasos.length ? `Seguir por el paso ${hechos.length + 1}` : 'Empezar paso a paso'} <Icono n="flecha" size={18} />
@@ -115,7 +130,7 @@ function Maquillate() {
         {r.pasos.map((s, k) => (
           <li key={k} className={hechos.includes(k) ? 'hecho' : ''}>
             <button onClick={() => empezar(k)}>
-              <Cara zonas={s.z} className="mini-cara" />
+              <span className="mini-cara"><Retrato encuadre="detalle" prenda="redondo" maquillaje={s.z.filter(visible)} titulo="" /></span>
               <span className="lp-txt"><span className="kicker">{String(k + 1).padStart(2, '0')} · {s.min}′</span><b>{s.t}</b><span className="small">{s.p.map((pid) => (pid.startsWith('~') ? pid.slice(1) : prod(pid)?.nombre)).filter(Boolean).join(' · ')}</span></span>
               <Icono n="flecha" size={16} />
             </button>
@@ -133,7 +148,7 @@ function Maquillate() {
         <span className="small">Paso {i + 1} de {r.pasos.length}</span>
       </div>
 
-      <Escenario3D capas={capas} resalte={antes ? [] : p.z.map((z) => z[0]).filter((z) => z !== 'spray' && z !== 'face')}>
+      <EscenarioCara capas={capas} resalte={antes ? [] : p.z.map((z) => z[0]).filter((z) => z !== 'spray' && z !== 'face')}>
         <div className="escenario-top">
           <div className="seg mini"><button aria-pressed={antes} onClick={() => setAntes(true)}>Antes</button><button aria-pressed={!antes} onClick={() => setAntes(false)}>Después</button></div>
           <span className="sp" />
@@ -143,7 +158,7 @@ function Maquillate() {
           <span className="paso-num">{String(i + 1).padStart(2, '0')}</span>
           <span className="nombre-color" style={{ fontSize: 'clamp(24px, 7vw, 34px)' }}>{p.t}</span>
         </div>
-      </Escenario3D>
+      </EscenarioCara>
 
       <div className="tramos" aria-label="Pasos">
         {r.pasos.map((s, k) => <button key={k} className={(hechos.includes(k) ? 'hecho ' : '') + (k === i ? 'actual' : '')} onClick={() => ir(k)} aria-label={`Paso ${k + 1}: ${s.t}`} />)}
@@ -232,7 +247,7 @@ function Tocador() {
 
   return (
     <>
-      <Escenario3D capas={capas} labio={labio}>
+      <EscenarioCara capas={capas} labio={labio}>
         <div className="escenario-top">
           <span className="chip vidrio" style={{ cursor: 'default' }}>{probados.length ? `Llevas ${probados.length}` : 'Toca un producto para probártelo'}</span>
           <span className="sp" />
@@ -244,7 +259,7 @@ function Tocador() {
             <span className="nombre-color" style={{ fontSize: 'clamp(22px, 6.5vw, 30px)' }}>{sel.nombre}</span>
           </div>
         )}
-      </Escenario3D>
+      </EscenarioCara>
 
       {sel && (
         <section className="ficha-prod">

@@ -34,7 +34,7 @@ export default function Diario() {
 
   return (
     <div>
-      <Cabecera volver titulo="Diario" lede="Lo que te pusiste y cómo te sentiste. Con el tiempo aprendo qué te funciona de verdad." />
+      <Cabecera volver kicker="Qué te pusiste" titulo="Tu diario" lede="Lo que te pusiste y cómo te sentiste. Con el tiempo aprendo qué te funciona de verdad." />
       <div className="row" style={{ marginTop: 14 }}><button className="btn wine" onClick={() => setSel({ id: id(), fecha: hoyISO(), prendas: [], puntuacion: 4 })}><Icono n="mas" size={18} /> Apuntar un look</button></div>
 
       {medias.length > 0 && (

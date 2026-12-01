@@ -60,15 +60,39 @@ const PRENDAS: Record<Prenda, string> = {
 };
 
 export type PropsRetrato = {
-  encuadre?: 'busto' | 'cara';
+  // busto: de pecho arriba · cara: primer plano · detalle: solo la cara (miniaturas)
+  encuadre?: 'busto' | 'cara' | 'detalle';
   colores?: Partial<ColoresAvatar>;
   prenda?: Prenda; colorPrenda?: string; tejido?: Tejido;
   metal?: 'oro' | 'plata' | null;
   labio?: string | null; maquillaje?: Capa[]; resalte?: Zona[];
+  // Etiquetas de producto unidas a su zona de la cara con una línea fina (vista global de una rutina)
+  llamadas?: Llamada[];
   className?: string; titulo?: string;
 };
+export type Llamada = { zona: Zona; titulo: string; sub?: string };
 
-export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', colorPrenda = '#6D1A36', tejido = 'mate', metal = 'plata', labio = null, maquillaje = [], resalte = [], className, titulo = 'Tu avatar ilustrado' }: PropsRetrato) {
+// Punto de la cara donde apunta cada zona (lado izquierdo de la carta; el derecho es su reflejo en x = 240)
+const ANCLA: Partial<Record<Zona, [number, number]>> = {
+  lips: [128, 163], cheeks: [84, 124], hollows: [78, 136], high: [80, 116], lids: [98, 101], crease: [96, 95], outerV: [86, 101],
+  primerEye: [100, 99], lashes: [94, 98], upperLine: [92, 103], lower: [96, 113], inner: [110, 108], brows: [96, 89],
+  under: [98, 120], nose: [120, 128], temples: [70, 88], jaw: [82, 160], tzone: [120, 62], forehead: [104, 56], face: [150, 140],
+};
+
+function colocarLlamadas(llamadas: Llamada[]) {
+  // Se reparten por altura, alternando lados, y se separan para que no se pisen
+  const conAncla = llamadas.filter((l) => ANCLA[l.zona]).map((l) => ({ ...l, a: ANCLA[l.zona]! })).sort((p, q) => p.a[1] - q.a[1]);
+  const lados: Record<'izq' | 'der', { l: Llamada; ax: number; ay: number; y: number }[]> = { izq: [], der: [] };
+  conAncla.forEach((l, i) => {
+    const der = l.zona === 'lips' || l.zona === 'nose' || l.zona === 'tzone' ? l.a[0] >= 120 : i % 2 === 1;
+    const ax = der && l.a[0] < 120 ? 240 - l.a[0] : l.a[0];
+    lados[der ? 'der' : 'izq'].push({ l, ax, ay: l.a[1], y: l.a[1] });
+  });
+  for (const col of Object.values(lados)) for (let i = 1; i < col.length; i++) col[i].y = Math.max(col[i].y, col[i - 1].y + 19);
+  return lados;
+}
+
+export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', colorPrenda = '#6D1A36', tejido = 'mate', metal = 'plata', labio = null, maquillaje = [], resalte = [], llamadas = [], className, titulo = 'Tu avatar ilustrado' }: PropsRetrato) {
   const [guardados] = useColoresAvatar();
   const k = { ...guardados, ...colores };
   const id = useId().replace(/:/g, '');
@@ -96,7 +120,7 @@ export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', col
     return <g key={z + i} {...(trazo ? { stroke: c } : { fill: c })} opacity={o ?? 0.55} dangerouslySetInnerHTML={{ __html: forma }} />;
   };
   // En primer plano se deja aire abajo: ahí va el nombre del paso sin tapar los labios
-  const viewBox = encuadre === 'cara' ? '36 6 168 236' : '0 0 240 300';
+  const viewBox = encuadre === 'cara' ? '36 6 168 236' : encuadre === 'detalle' ? '56 62 128 128' : '0 0 240 300';
   // La zona del paso actual late para que se vea dónde va el producto
   const latido = (zonas: Zona[]) => zonas.length > 0 && (
     <g className="resalte-zona" fill="#E0739A" stroke="#fff" strokeWidth=".8" strokeDasharray="2 2">
@@ -125,7 +149,7 @@ export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', col
   );
 
   return (
-    <svg className={className} viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label={titulo} style={{ display: 'block', width: '100%', height: '100%' }}>
+    <svg className={className} viewBox={viewBox} preserveAspectRatio="xMidYMid meet" {...(titulo ? { role: 'img', 'aria-label': titulo } : { 'aria-hidden': true })} style={{ display: 'block', width: '100%', height: '100%' }}>
       <defs>
         <filter id={`suave${id}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" /></filter>
         <filter id={`fina${id}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".4" /></filter>
@@ -218,6 +242,25 @@ export default function Retrato({ encuadre = 'busto', colores, prenda = 'v', col
       <path d={PELO_ARRIBA} fill={k.pelo} {...linea} />
       {pelo.arriba.map((m, i) => <g key={i}><path d={m.d} fill={t.tonosPelo[m.tono]} {...linea} strokeWidth="1.1" />{m.luz && <path d={m.luz} fill="none" stroke={t.peloLuz} strokeWidth="1.8" strokeLinecap="round" opacity=".75" />}</g>)}
 
+      {/* Etiquetas de producto con su línea hasta la zona */}
+      {llamadas.length > 0 && (() => {
+        const { izq, der } = colocarLlamadas(llamadas);
+        const ancho = (l: Llamada) => Math.max(l.titulo.length * 3.45, (l.sub ?? '').length * 2.75) + 9;
+        const etiqueta = (e: { l: Llamada; ax: number; ay: number; y: number }, lado: 'izq' | 'der') => {
+          const w = ancho(e.l), x = lado === 'izq' ? 38 : 202 - w, borde = lado === 'izq' ? x + w : x;
+          return (
+            <g key={e.l.zona + lado}>
+              <path d={`M${borde},${e.y} L${borde + (lado === 'izq' ? 4 : -4)},${e.y} L${e.ax},${e.ay}`} fill="none" stroke="#fff" strokeWidth="1.6" opacity=".9" />
+              <path d={`M${borde},${e.y} L${borde + (lado === 'izq' ? 4 : -4)},${e.y} L${e.ax},${e.ay}`} fill="none" stroke={TINTA} strokeWidth=".5" />
+              <circle cx={e.ax} cy={e.ay} r="1.6" fill="#fff" stroke={TINTA} strokeWidth=".6" />
+              <rect x={x} y={e.y - 8.5} width={w} height={e.l.sub ? 17 : 11} rx="4" fill="#fff" opacity=".95" />
+              <text x={x + 4.5} y={e.y - 1.2} fontFamily="Inter, sans-serif" fontSize="6.1" fontWeight="600" fill={TINTA}>{e.l.titulo}</text>
+              {e.l.sub && <text x={x + 4.5} y={e.y + 5.6} fontFamily="Inter, sans-serif" fontSize="4.8" fill="#6E5F66">{e.l.sub}</text>}
+            </g>
+          );
+        };
+        return <g>{izq.map((e) => etiqueta(e, 'izq'))}{der.map((e) => etiqueta(e, 'der'))}</g>;
+      })()}
     </svg>
   );
 }

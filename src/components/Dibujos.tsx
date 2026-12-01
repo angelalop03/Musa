@@ -1,8 +1,6 @@
-// Dibujos SVG propios: cara con zonas de maquillaje (face chart) y productos
+// Dibujos SVG propios: zonas de maquillaje de la face chart (las usa el retrato) y productos
 import type { Zona } from '../data/rutinas';
 import type { Producto } from '../data';
-
-const SKIN = '#D3A486', HAIR = '#3A2A22', BROW = '#1E1815';
 
 export const Z: Record<Zona, string> = {
   face: '<path d="M120,30 C165,30 176,72 175,105 C174,145 152,178 120,190 C88,178 66,145 65,105 C64,72 75,30 120,30Z"/>',
@@ -27,34 +25,6 @@ export const Z: Record<Zona, string> = {
   lashes: '<path d="M84,102 l-4,-6 M89,99 l-2,-7 M95,97 l-1,-7 M101,97 l1,-7 M107,98 l2,-6 M156,102 l4,-6 M151,99 l2,-7 M145,97 l1,-7 M139,97 l-1,-7 M133,98 l-2,-6" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
   spray: '<path d="M60,40 L180,180 M180,40 L60,180 M120,24 L120,196 M60,110 L180,110" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>',
 };
-
-export function caraSVG(zonas: [Zona, string, number?][]) {
-  const ov = zonas.map(([k, c, o]) => {
-    const s = Z[k];
-    const st = /stroke-width/.test(s);
-    return `<g ${st ? `stroke="${c}"` : `fill="${c}"`} opacity="${o ?? 0.55}">${s}</g>`;
-  }).join('');
-  const labios = zonas.some((z) => z[0] === 'lips');
-  return `<svg viewBox="0 0 240 230" role="img" aria-label="Rostro con la zona de aplicación marcada">
- <path d="M120,12 C56,12 36,70 40,130 C42,175 30,200 36,228 L204,228 C210,200 198,175 200,130 C204,70 184,12 120,12Z" fill="${HAIR}"/>
- <rect x="104" y="170" width="32" height="60" fill="${SKIN}"/>
- <path d="M120,30 C165,30 176,72 175,105 C174,145 152,178 120,190 C88,178 66,145 65,105 C64,72 75,30 120,30Z" fill="${SKIN}"/>
- ${[[96, 127], [102, 131], [90, 132], [144, 127], [138, 131], [150, 132], [116, 126], [124, 126]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#9a6449" opacity=".5"/>`).join('')}
- ${ov}
- <path d="M120,26 C92,26 74,44 70,74 C80,52 98,40 120,36 C142,40 160,52 170,74 C166,44 148,26 120,26Z" fill="${HAIR}"/>
- <path d="M80,93 C88,84 104,84 112,88 L111,94 C102,90 90,91 81,97Z" fill="${BROW}"/><path d="M160,93 C152,84 136,84 128,88 L129,94 C138,90 150,91 159,97Z" fill="${BROW}"/>
- <path d="M85,107 Q98,99 111,107 Q98,113 85,107Z" fill="#f6f1ed"/><path d="M129,107 Q142,99 155,107 Q142,113 129,107Z" fill="#f6f1ed"/>
- <circle cx="98" cy="107" r="4.6" fill="#8FA6AA" stroke="#5E7479" stroke-width="1.2"/><circle cx="142" cy="107" r="4.6" fill="#8FA6AA" stroke="#5E7479" stroke-width="1.2"/>
- <circle cx="98" cy="107" r="1.8" fill="#151313"/><circle cx="142" cy="107" r="1.8" fill="#151313"/>
- <path d="M84,107 Q98,96 112,106 M128,106 Q142,96 156,107" stroke="${BROW}" stroke-width="1.8" fill="none"/>
- <path d="M120,112 C118,124 115,132 116,137 M114,140 Q120,143 126,140" stroke="#a8735a" stroke-width="1.2" fill="none" opacity=".6"/>
- ${labios ? '' : '<path d="M106,158 Q113,153 120,156 Q127,153 134,158 Q120,168 106,158Z" fill="#C27A76"/>'}
- </svg>`;
-}
-
-export function Cara({ zonas, className }: { zonas: [Zona, string, number?][]; className?: string }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: caraSVG(zonas) }} />;
-}
 
 // ---------- Productos ----------
 const PALETAS: Record<string, string[]> = {
