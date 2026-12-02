@@ -10,7 +10,7 @@ export async function usoDeHoy() {
   return u?.dia === hoyISO() ? u.n : 0;
 }
 
-export async function preguntar(messages: Mensaje[], opciones: { foto?: string; modo?: Modo; armario?: unknown } = {}) {
+export async function preguntar(messages: Mensaje[], opciones: { foto?: string; modo?: Modo } = {}) {
   const usados = await usoDeHoy();
   if (usados >= LIMITE_DIARIO) {
     return { reply: `Hoy ya has usado tus ${LIMITE_DIARIO} consultas. Mañana más; mientras, el semáforo de color y el probador funcionan sin límite.`, error: true };
@@ -24,7 +24,7 @@ export async function preguntar(messages: Mensaje[], opciones: { foto?: string; 
     const r = await fetch('/api/asesora', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ messages: messages.map(({ role, content }) => ({ role, content })), image, modo: opciones.modo ?? 'chat', armario: opciones.armario ?? null }),
+      body: JSON.stringify({ messages: messages.map(({ role, content }) => ({ role, content })), image, modo: opciones.modo ?? 'chat' }),
     });
     const j = await r.json().catch(() => ({ reply: '' }));
     if (r.ok && j.reply) await guardar('asesora-uso', { dia: hoyISO(), n: usados + 1 });

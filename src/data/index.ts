@@ -2,7 +2,6 @@
 import perfilJson from '../../data/perfil.json';
 import paletaJson from '../../data/paleta.json';
 import maquillajeJson from '../../data/maquillaje.json';
-import armarioJson from '../../data/armario.json';
 import cuidadoJson from '../../data/cuidado.json';
 
 export const cuidado = cuidadoJson as {
@@ -13,12 +12,6 @@ export const cuidado = cuidadoJson as {
 export type Categoria = 'neutro' | 'top' | 'especial' | 'elegante' | 'romantico' | 'sensual' | 'evitar';
 export type ColorPaleta = { nombre: string; hex: string; categoria: Categoria; porque: string; combina: string; cercaCara: boolean };
 export type TipoPrenda = 'top' | 'body' | 'vestido' | 'abrigo' | 'jersey' | 'pantalon' | 'falda' | 'zapato' | 'bolso' | 'joya';
-export type VeredictoPrenda = 'ok' | 'limite' | 'evitar';
-export type Prenda = {
-  id: string; nombre: string; tipo: TipoPrenda; hex: string | null; foto?: string;
-  veredicto: VeredictoPrenda; notas?: string; estado: 'tengo' | 'pedido' | 'deseo'; temporada?: string; etiquetas?: string[];
-};
-export type Joya = { nombre: string; metal: string; veredicto: string };
 export type Producto = {
   id: string; marca: string; nombre: string; tipo: string; tono?: string; hex?: string; uso: string;
   valoracion: 'si' | 'moderacion' | 'revisar' | 'no'; nota?: string; agotado?: boolean;
@@ -28,12 +21,10 @@ export const perfil = perfilJson;
 export const paleta = paletaJson as unknown as { version: number; colores: ColorPaleta[]; metales: { ideal: string; evitar: string }; pelo: { si: [string, string][]; no: [string, string][] } };
 export const productosIniciales = maquillajeJson.productos as Producto[];
 export const comprasIniciales = maquillajeJson.compras_recomendadas as string[];
-export const armarioInicial = (armarioJson.prendas as Prenda[]).map((p) => ({ ...p }));
-export const joyas = armarioJson.joyas as Joya[];
 
 export const CATEGORIAS: { id: Categoria; nombre: string; texto: string }[] = [
-  { id: 'especial', nombre: 'Tus colores estrella', texto: 'Los que mejor te sientan: úsalos cerca de la cara siempre que puedas.' },
-  { id: 'neutro', nombre: 'Neutros', texto: 'La base del armario. Oscuros y fríos, o blanco óptico.' },
+  { id: 'especial', nombre: 'Tu color estrella', texto: 'El que mejor te sienta: úsalo cerca de la cara siempre que puedas.' },
+  { id: 'neutro', nombre: 'Neutros', texto: 'La base de todo. Oscuros y fríos, o blanco óptico.' },
   { id: 'top', nombre: 'Para iluminar', texto: 'Ecos apagados de tus ojos: los aclaran sin competir.' },
   { id: 'elegante', nombre: 'Elegantes', texto: 'Profundos y sofisticados, para el día a día con glamour.' },
   { id: 'romantico', nombre: 'Románticos', texto: 'Rosas con cuerpo, nunca pastel.' },

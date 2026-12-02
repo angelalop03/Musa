@@ -16,14 +16,14 @@ Estás construyendo una PWA personal para Ángela (desarrolladora; Windows + Pow
 
 ## Fases
 - **Fase 1**: Perfil, Paleta, Comprobador de color (sin IA), Probador (recoloreado), Maquillaje (rutina con casillas e inventario con dibujos SVG).
-- **Fase 2**: Armario, Look del día, Diario, Lista de deseos.
+- **Fase 2**: Diario y Lista de deseos (Ángela quitó el Armario y el Look del día).
 - **Fase 3**: Asesora IA (chat + foto), restringida a estilo, con límite diario.
 Termina y prueba cada fase antes de pasar a la siguiente. Pregunta a Ángela antes de añadir dependencias de pago.
 
 ## Reglas
 - Todo en español de España.
-- Móvil primero; barra inferior con Hoy · Armario · Probador · Maquillaje · Asesora.
+- Móvil primero; barra inferior con Inicio · Probador · Paleta · Maquillaje · Asesora.
 - Estética: blanco, tinta y burdeos `#6D1A36`; Bodoni Moda (títulos) + Inter (texto); modo oscuro; dibujos SVG propios.
 - Nunca expongas API keys en el frontend. `.env.local` en `.gitignore`.
-- El veredicto de color debe respetar las reglas de oro de `docs/01-perfil-de-color.md` y lo que Ángela ya ha comprobado: el caqui salvia le funciona con maquillaje rosado, los azules y verdes muy saturados le restan protagonismo a los ojos, y el violeta intenso (amatista, #7A219E) se los resalta.
+- El veredicto de color debe respetar las reglas de oro de `docs/01-perfil-de-color.md` y lo que Ángela ya ha comprobado: el caqui salvia le funciona con maquillaje rosado, los azules y verdes muy saturados le restan protagonismo a los ojos, y un violeta profundo (no eléctrico) se los resalta; si el veredicto dice que un color es eléctrico (como #7A219E), manda el veredicto.
 - La foto personal de `referencias/probador-colores.html` es privada: no la subas a ningún repositorio público.

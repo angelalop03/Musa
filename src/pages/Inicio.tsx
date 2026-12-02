@@ -4,7 +4,7 @@ import { Icono, type NombreIcono } from '../components/Iconos';
 import Retrato from '../components/Retrato';
 
 const CATEGORIAS: [string, string, NombreIcono][] = [
-  ['#/armario', 'Armario', 'armario'],
+  ['#/compras', 'De compras', 'camara'],
   ['#/probador', 'Probador', 'probador'],
   ['#/maquillaje', 'Maquillaje', 'maquillaje'],
   ['#/paleta', 'Paleta', 'paleta'],

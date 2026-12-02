@@ -3,7 +3,6 @@ import { Icono, type NombreIcono } from './components/Iconos';
 import { Toasts } from './components/comun';
 import { Splash } from './components/Splash';
 import Inicio from './pages/Inicio';
-import Armario from './pages/Armario';
 import Probador from './pages/Probador';
 import Maquillaje from './pages/Maquillaje';
 import Asesora from './pages/Asesora';
@@ -19,13 +18,13 @@ import TuAvatar from './pages/TuAvatar';
 
 const TABS: { id: string; txt: string; ic: NombreIcono }[] = [
   { id: 'inicio', txt: 'Inicio', ic: 'casa' },
-  { id: 'armario', txt: 'Armario', ic: 'armario' },
   { id: 'probador', txt: 'Probador', ic: 'probador' },
+  { id: 'paleta', txt: 'Paleta', ic: 'paleta' },
   { id: 'maquillaje', txt: 'Maquillaje', ic: 'maquillaje' },
   { id: 'asesora', txt: 'Asesora', ic: 'asesora' },
 ];
 const PAGINAS: Record<string, React.ComponentType> = {
-  inicio: Inicio, armario: Armario, probador: Probador, maquillaje: Maquillaje, asesora: Asesora,
+  inicio: Inicio, probador: Probador, maquillaje: Maquillaje, asesora: Asesora,
   compras: DeCompras, paleta: Paleta, perfil: Perfil, diario: Diario, deseos: Deseos, pelo: Pelo, olor: Olor, avatar: TuAvatar,
 };
 

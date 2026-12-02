@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useArmario, useDeseos, type Deseo } from '../lib/stores';
-import { id } from '../lib/db';
+import { useDeseos, type Deseo } from '../lib/stores';
 import { Cabecera, Hoja, toast, Vacio } from '../components/comun';
 import { Icono } from '../components/Iconos';
 import { Texto } from '../components/Texto';
@@ -9,15 +8,13 @@ const ETQ = { verde: ['ok', 'Te favorece'], ambar: ['mid', 'Al límite'], rojo: 
 
 export default function Deseos() {
   const [deseos, setDeseos] = useDeseos();
-  const [, setArmario] = useArmario();
   const [sel, setSel] = useState<Deseo | null>(null);
   const pendientes = deseos.filter((d) => !d.comprado);
   const comprados = deseos.filter((d) => d.comprado);
 
   const comprar = (d: Deseo) => {
     setDeseos((l) => l.map((x) => (x.id === d.id ? { ...x, comprado: true } : x)));
-    setArmario((a) => [{ id: id(), nombre: d.nombre, tipo: d.cercaCara === false ? 'pantalon' : 'top', hex: d.hex ?? null, foto: d.foto, veredicto: d.nivel === 'verde' ? 'ok' : d.nivel === 'rojo' ? 'evitar' : 'limite', estado: 'tengo', notas: d.respuesta?.slice(0, 280) }, ...a]);
-    setSel(null); toast('¡A tu armario! Revisa allí el tipo de prenda');
+    setSel(null); toast('¡Disfrútalo!');
   };
 
   const Tarjeta = ({ d }: { d: Deseo }) => (

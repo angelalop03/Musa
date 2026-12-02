@@ -12,13 +12,12 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 // La búsqueda de Google no entra en el free tier de Gemini (comprobado el 27 nov 2026): se activa solo con GEMINI_BUSQUEDA=si
 const BUSQUEDA = () => process.env.GEMINI_BUSQUEDA === 'si' && process.env.AI_PROVIDER !== 'claude';
 
-function buildSystem(armarioCliente, modo, buscar = BUSQUEDA()) {
+function buildSystem(modo, buscar = BUSQUEDA()) {
   const prompt = read('prompts/asesora-system-prompt.md').split('---').slice(1).join('---');
   const ctx = {
     perfil: JSON.parse(read('data/perfil.json')),
     paleta: JSON.parse(read('data/paleta.json')),
     maquillaje: JSON.parse(read('data/maquillaje.json')).productos.map(({ marca, nombre, tipo, hex, valoracion }) => ({ marca, nombre, tipo, hex, valoracion })),
-    armario: armarioCliente ?? JSON.parse(read('data/armario.json')),
     cuidado: JSON.parse(read('data/cuidado.json')),
   };
   let extra = '';
@@ -27,7 +26,7 @@ function buildSystem(armarioCliente, modo, buscar = BUSQUEDA()) {
   } else if (modo === 'referencia') {
     extra = `\n\nMODO DE COMPRAS (referencia, SIN acceso a internet): NO puedes buscar la prenda ni abrir enlaces. Está terminantemente prohibido inventar o suponer qué colores, tejido o corte tiene una referencia concreta. Trabaja SOLO con lo que Ángela te da: la captura de pantalla de la web (si la adjunta, léela con atención: colores disponibles, nombre, composición, foto del corte), el color que indique y la descripción que escriba. Si falta información, di en una línea qué necesitas (una captura de la página o el color) y, mientras, valora lo que sí sabes (por ejemplo, el tipo de escote o el color que menciona). Da el veredicto ✅/⚠️/❌ por cada color que conozcas con certeza.`;
   } else if (modo === 'prenda') {
-    extra = `\n\nMODO DE COMPRAS (foto): analiza la prenda de la foto. Ten en cuenta que la luz de las tiendas calienta los colores. Da el veredicto ✅/⚠️/❌, valora corte, escote y tejido, y sugiere con qué de su armario combinarla.`;
+    extra = `\n\nMODO DE COMPRAS (foto): analiza la prenda de la foto. Ten en cuenta que la luz de las tiendas calienta los colores. Da el veredicto ✅/⚠️/❌, valora corte, escote y tejido, y sugiere con qué colores de su paleta combinarla.`;
   }
   return prompt.replace('{{CONTEXTO_JSON}}', JSON.stringify(ctx)) + extra;
 }
@@ -37,7 +36,7 @@ const TEMAS = /(ropa|prenda|vestid|vestir|camis|body|top|jersey|abrigo|chaqueta|
 
 // GEMINI_MODEL admite varios IDs separados por comas: si uno está saturado (503) o sin cuota (429), prueba el siguiente.
 // En modo referencia, si la búsqueda de Google no está disponible, responde sin ella.
-async function callGeminiConReserva(armario, modo, messages, image) {
+async function callGeminiConReserva(modo, messages, image) {
   const modelos = process.env.GEMINI_MODEL.split(',').map((m) => m.trim()).filter(Boolean);
   const buscar = modo === 'referencia' && BUSQUEDA();
   const intentos = buscar ? [...modelos.map((m) => [m, true]), ...modelos.map((m) => [m, false])] : modelos.map((m) => [m, false]);
@@ -45,7 +44,7 @@ async function callGeminiConReserva(armario, modo, messages, image) {
   for (const [modelo, conBusqueda] of intentos) {
     try {
       // Sin búsqueda, el prompt le prohíbe inventar datos de la prenda
-      return await callGemini(modelo, buildSystem(armario, modo, conBusqueda), messages, image, conBusqueda);
+      return await callGemini(modelo, buildSystem(modo, conBusqueda), messages, image, conBusqueda);
     } catch (e) {
       ultimo = e;
       if (![429, 500, 503, 404].includes(e.status)) throw e;
@@ -95,7 +94,7 @@ async function callClaude(system, messages, image) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
-  const { messages = [], image = null, armario = null, modo = 'chat' } = req.body || {};
+  const { messages = [], image = null, modo = 'chat' } = req.body || {};
   const last = messages.at(-1)?.content ?? '';
   if (!image && modo === 'chat' && !TEMAS.test(last)) {
     return res.json({ reply: 'Eso se sale de lo mío: yo solo te asesoro sobre ropa, maquillaje, pelo, olor y estilo. ¿Te ayudo a elegir algo?' });
@@ -106,7 +105,7 @@ export default async function handler(req, res) {
   }
   try {
     const history = messages.slice(-8).filter((m) => m.content);
-    const out = claude ? await callClaude(buildSystem(armario, modo, false), history, image) : await callGeminiConReserva(armario, modo, history, image);
+    const out = claude ? await callClaude(buildSystem(modo, false), history, image) : await callGeminiConReserva(modo, history, image);
     res.json({ reply: out.reply || 'No he podido responder ahora mismo.', fuentes: out.fuentes });
   } catch (e) {
     if (e.status === 429) return res.status(429).json({ reply: 'La asesora descansa un rato (límite gratuito). Prueba en unos minutos.' });

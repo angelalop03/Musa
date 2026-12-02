@@ -123,8 +123,7 @@ export function veredicto(hex: string, colores: ColorPaleta[], { cercaCara = tru
     if (azulVerde && chroma > 28 && lab[0] < 80) {
       nivel = top.categoria === 'evitar' && top.d < 12 ? 'rojo' : 'ambar';
       motivo = 'Azul o verde muy saturado: compite con tus ojos gris azulado. Mejor en versión oscura o apagada (marino, verde botella, petróleo).';
-    } else if (chroma > 70 && !(top.d < 8 && top.categoria !== 'evitar')) {
-      // (los colores de su paleta ya están comprobados: su intensidad no los descarta, p. ej. el violeta amatista)
+    } else if (chroma > 70) {
       nivel = nivel === 'rojo' ? 'rojo' : 'ambar';
       motivo = 'Muy saturado o eléctrico: puede quitar protagonismo a tus ojos.';
     }
@@ -146,4 +145,3 @@ export function veredicto(hex: string, colores: ColorPaleta[], { cercaCara = tru
   };
 }
 
-export const NIVEL_A_VEREDICTO = { verde: 'ok', ambar: 'limite', rojo: 'evitar' } as const;

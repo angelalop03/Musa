@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { paleta, TIPOS_PRENDA, cercaDeLaCara, type TipoPrenda } from '../data';
-import { veredicto, hexValido, NIVEL_A_VEREDICTO } from '../lib/color';
+import { veredicto, hexValido } from '../lib/color';
 import { reducirFoto } from '../lib/img';
 import { id, hoyISO } from '../lib/db';
 import { preguntar } from '../lib/asesora';
-import { useArmario, useDeseos } from '../lib/stores';
+import { useDeseos } from '../lib/stores';
 import { FotoColor } from '../components/FotoColor';
 import { Cabecera, Cargando, SubirFoto, Veredicto, toast } from '../components/comun';
 import { Icono } from '../components/Iconos';
@@ -29,7 +29,6 @@ export default function DeCompras() {
   const [ia, setIa] = useState<{ txt: string; fuentes?: { titulo: string; url: string }[] } | null>(null);
   const [pensando, setPensando] = useState(false);
   const [, setDeseos] = useDeseos();
-  const [, setArmario] = useArmario();
 
   const cerca = cercaDeLaCara(tipo);
   const v = useMemo(() => (hexValido(hex) ? veredicto(hex, paleta.colores, { cercaCara: cerca }) : null), [hex, cerca]);
@@ -43,7 +42,7 @@ export default function DeCompras() {
     const t = TIPOS_PRENDA.find((x) => x.id === tipo)?.nombre.toLowerCase();
     const r = modo === 'ref'
       ? await preguntar([{ role: 'user', content: `Estoy de compras y me planteo este ${t}: ${ref || 'el de la captura'}.${hexValido(hex) ? ` El color es aproximadamente ${hex}.` : ''}${captura ? ' Te adjunto una captura de la página del producto.' : ''} Dime cómo me quedaría según mi colorimetría (color, corte, escote y tejido).` }], { modo: 'referencia', foto: captura ?? undefined })
-      : await preguntar([{ role: 'user', content: `Estoy de compras y me estoy planteando este ${t}${nombre ? ` (${nombre})` : ''}. El semáforo local dice: ${v?.titulo} (${hex}). ¿Me favorece? Valora color, corte, escote y tejido, y dime con qué de mi armario lo combinaría.` }], { foto: foto ?? undefined, modo: 'prenda' });
+      : await preguntar([{ role: 'user', content: `Estoy de compras y me estoy planteando este ${t}${nombre ? ` (${nombre})` : ''}. El semáforo local dice: ${v?.titulo} (${hex}). ¿Me favorece? Valora color, corte, escote y tejido, y dime con qué colores de mi paleta lo combinaría.` }], { foto: foto ?? undefined, modo: 'prenda' });
     setIa({ txt: r.reply, fuentes: r.fuentes });
     setPensando(false);
   };
@@ -51,10 +50,6 @@ export default function DeCompras() {
   const aDeseos = () => {
     setDeseos((d) => [{ id: id(), nombre: nombre || ref || 'Prenda vista de compras', enlace: /^https?:/.test(ref) ? ref : undefined, foto: foto ?? captura ?? undefined, hex: tieneColor ? hex : undefined, nivel: tieneColor ? v?.nivel : undefined, cercaCara: cerca, respuesta: ia?.txt, fecha: hoyISO() }, ...d]);
     toast('Guardada en tu lista de deseos');
-  };
-  const aArmario = () => {
-    setArmario((a) => [{ id: id(), nombre: nombre || ref || 'Prenda nueva', tipo, hex: tieneColor ? hex : null, foto: foto ?? undefined, veredicto: v ? NIVEL_A_VEREDICTO[v.nivel] : 'limite', estado: 'tengo', notas: ia?.txt?.slice(0, 280) }, ...a]);
-    toast('Añadida a tu armario');
   };
 
   return (
@@ -134,7 +129,6 @@ export default function DeCompras() {
             <label className="field"><span>Nombre (opcional)</span><input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Body escote en V caqui" /></label>
             <div className="grid2">
               <button className="btn ghost" onClick={aDeseos}><Icono n="corazon" size={18} /> A deseos</button>
-              <button className="btn" onClick={aArmario}>Me la llevo</button>
             </div>
           </div>
         )}

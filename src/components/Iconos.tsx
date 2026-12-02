@@ -1,7 +1,6 @@
 // Iconos de línea propios (24×24)
 const P = {
   hoy: 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z',
-  armario: 'M12 5a2 2 0 1 1 2 2c-1 .3-2 1-2 2M12 9L3 15.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 9z',
   probador: 'M7 3h10v18H7zM12 3v18M9.5 11v2M14.5 11v2',
   maquillaje: 'M9 21V11h6v10zM10 11V6l4-3v8M9 15h6',
   asesora: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
